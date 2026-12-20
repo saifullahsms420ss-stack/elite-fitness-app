@@ -1,6 +1,6 @@
 // Offline support: keeps the app working without internet.
-const V='eft-v26';
-const SHELL=['./','index.html','config.js','supabase.js','exercises.json','logo.png','logo-dark.png','mark.png','mark-dark.png','thumbs.jpg','icon-192.png','icon-512.png','manifest.json'];
+const V='eft-v27';
+const SHELL=['./','index.html','config.js','supabase.js','exercises.json','foods.json','logo.png','logo-dark.png','mark.png','mark-dark.png','thumbs.jpg','icon-192.png','icon-512.png','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

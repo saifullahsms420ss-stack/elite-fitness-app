@@ -346,6 +346,8 @@ svg.line polyline{stroke:#2f6aa3}
 @keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(59,127,196,0))}50%{filter:drop-shadow(0 6px 16px rgba(31,59,87,.35))}}
 @media (prefers-reduced-motion:reduce){header.top::after,.btn::after,.lgw::before{animation:none!important}}
 
+.meal .mac b,.mac b{display:inline;font-size:inherit;text-transform:none;letter-spacing:0;margin:0;color:var(--ink)}
+.mac{font-size:12px;color:var(--mut)}.mac b{color:var(--ink)}.fit{border-top:1px solid var(--line);padding:6px 0;margin-top:6px;align-items:center}
 .meal{border-top:1px solid var(--line);padding:9px 0 2px;margin-top:9px}.meal b{display:block;font-size:13px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
 .pushc{border-color:rgba(59,127,196,.35)!important;background:linear-gradient(135deg,rgba(59,127,196,.10),#fff 70%)!important}
 #ov>.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -527,15 +529,18 @@ function subDialog(cid){const c=S.clients[cid];const cur=S.subs[cid]||{};const t
    const row={user_id:cid,plan,status,payment_mode:'cash',start_date:status==='paid'?sd:null,end_date:status==='paid'?addMonths(sd,PLANS[plan][1]):null,updated_at:new Date().toISOString()};
    const {error}=await sb.from('subscriptions').upsert(row);if(error){toast(navigator.onLine?'Could not save: '+error.message:'You are offline. Connect to save.');return}
    S.subs[cid]=row;cache();close();render();toast(status==='paid'?c.name+(plan==='lifetime'?' unlocked for lifetime':' unlocked till '+fmtD(row.end_date)):c.name+' marked not paid')}})}
+const PRICE0={monthly:1000,quarterly:3000,half_yearly:6000,annual:12000};
+const prices=()=>({...PRICE0,...((S.gym&&S.gym.prices)||{})});
+function priceList(){const P=prices();const rows=Object.keys(PLANS).filter(k=>+P[k]>0).map(k=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="sp">${esc(PLANS[k][0])}${PLANS[k][1]?` <span class="xs mut">(${PLANS[k][1]} month${PLANS[k][1]>1?'s':''})</span>`:''}</span><b>₹${(+P[k]).toLocaleString('en-IN')}</b></div>`).join('');return rows?`<div style="margin-top:10px"><div class="xs mut" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Plan prices</div>${rows}</div>`:''}
 function viewLocked(v){const i=subInfo(me.id);
  v.innerHTML=`<div style="max-width:420px;margin:30px auto;text-align:center"><img class="lg-d" src="logo-dark.png" alt="Elite Fitness" style="width:140px;margin:0 auto 10px"><img class="lg-l" src="logo.png" alt="" style="width:140px;margin:0 auto 10px">
  <div class="card" style="text-align:left"><div style="font-size:30px">🔒</div><h2 style="margin:6px 0 8px">${i.state==='expired'?'Subscription expired':i.state==='future'?'Subscription not started':'Subscription needed'}</h2>
- <p class="mut">${i.state==='expired'?'Your plan ended on <b>'+esc(fmtD(i.s.end_date))+'</b>.':i.state==='future'?'Your plan starts on <b>'+esc(fmtD(i.s.start_date))+'</b>.':'Your account is ready, but it is not active yet.'} Pay Coach Saif (Monthly, Quarterly, Half-yearly, Annual or Lifetime). Once your coach marks you as paid, tap <b>Check again</b>.</p>
+ <p class="mut">${i.state==='expired'?'Your plan ended on <b>'+esc(fmtD(i.s.end_date))+'</b>.':i.state==='future'?'Your plan starts on <b>'+esc(fmtD(i.s.start_date))+'</b>.':'Your account is ready, but it is not active yet.'} Pay Coach Saif for any plan below. Once your coach marks you as paid, tap <b>Check again</b>.</p>${priceList()}
  <div class="row" style="flex-wrap:wrap;margin-top:12px"><button class="btn" id="chk">Check again</button><button class="btn gh" id="out">Sign out</button></div></div></div>`;
  $('#chk').onclick=async()=>{try{await loadAll();S.mode='online'}catch(e){toast('No internet')}render();if(!subInfo(me.id).ok)toast('Still not active. Please contact your coach.')};
  $('#out').onclick=signOut}
 function remindSub(){if(coach||!me)return;const i=subInfo(me.id);if(i.state!=='due')return;const k='eft:remind:'+isoD(Date.now());if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
- setTimeout(()=>dialog(`<div style="font-size:30px">⏰</div><h3>Subscription ${i.left===0?'ends today':'ends in '+i.left+' day'+(i.left>1?'s':'')}</h3><p class="mut">Your ${esc(PLANS[i.s.plan]?PLANS[i.s.plan][0]:'')} plan is active until <b>${esc(fmtD(i.s.end_date))}</b>. Please pay Coach Saif to keep training without a break.</p><div class="acts"><button class="btn" data-n>OK</button></div>`,(d,c)=>d.querySelector('[data-n]').onclick=c),600)}
+ setTimeout(()=>dialog(`<div style="font-size:30px">⏰</div><h3>Subscription ${i.left===0?'ends today':'ends in '+i.left+' day'+(i.left>1?'s':'')}</h3><p class="mut">Your ${esc(PLANS[i.s.plan]?PLANS[i.s.plan][0]:'')} plan is active until <b>${esc(fmtD(i.s.end_date))}</b>. Please pay Coach Saif to keep training without a break.</p>${priceList()}<div class="acts"><button class="btn" data-n>OK</button></div>`,(d,c)=>d.querySelector('[data-n]').onclick=c),600)}
 
 /* ---------- phone ---------- */
 function normPhone(x){let d=String(x||'').replace(/[^0-9+]/g,'');if(!d)return null;
@@ -585,7 +590,7 @@ function workoutCard(w){const st=wStats(w);const prs=prsFor(w);const names=(w.ex
  return `<button class="card feed wk" data-w="${esc(w.id)}"><div class="row"><div class="sp"><h3>${esc(w.title||'Workout')}</h3><div class="mut xs">${esc(ago(w.start))} · ${esc(fmtTime(w.start))}</div></div>${prs.length?`<span class="tag pr">${prs.length} PR</span>`:''}</div>
  <div class="stats"><div><b>${fmtDur(st.dur)}</b><span>Time</span></div><div><b>${fmtN(st.vol)} kg</b><span>Volume</span></div><div><b>${st.sets}</b><span>Sets</span></div></div>
  <div style="margin-top:8px">${names}${(w.ex||[]).length>4?`<div class="mut xs">+${w.ex.length-4} more exercises</div>`:''}</div></button>`}
-function viewHome(v){pushCardLater();const c=curClient();const ds=coach?[]:dList(c.id);const tdD=ds.filter(d=>!(d.days||[]).length||(d.days||[]).includes(new Date().getDay()));const ws=wList(c.id);const now=Date.now();const wk=weekStart(now);const tw=ws.filter(w=>w.start>=wk);let vol=0,sets=0;tw.forEach(w=>{const s=wStats(w);vol+=s.vol;sets+=s.sets});
+function viewHome(v){pushCardLater();const c=curClient();const ds=coach?[]:dList(c.id);const tdD=ds;const ws=wList(c.id);const now=Date.now();const wk=weekStart(now);const tw=ws.filter(w=>w.start>=wk);let vol=0,sets=0;tw.forEach(w=>{const s=wStats(w);vol+=s.vol;sets+=s.sets});
  v.innerHTML=`<div class="card"><div class="row"><div class="sp"><div class="mut sm">This week · ${esc(c.name)}</div><div class="big">${tw.length} workout${tw.length===1?'':'s'}</div><div class="mut sm">${fmtN(vol)} kg volume · ${sets} sets</div></div><button class="btn" id="go">${S.active?'Resume':'Start'} workout</button></div></div>
  ${S.active?`<div class="card row" style="border-color:var(--red)"><div class="sp"><b>Workout in progress</b><div class="mut xs">${esc(S.active.title)} · started ${esc(fmtTime(S.active.start))}</div></div><a class="btn" href="#workout">Resume</a></div>`:''}
  ${!S.active&&todayPlans(c.id).length?`<div class="card" style="border-color:var(--red)"><div class="mut sm">Today's plan${coach?' · '+esc(c.name):''}</div>${todayPlans(c.id).map(r=>`<div class="row" style="margin-top:8px"><b class="sp">${esc(r.name)}</b><button class="btn" data-tp="${esc(r.id)}">Start</button></div>`).join('')}</div>`:''}
@@ -773,17 +778,25 @@ function sheetR(sh,o){if(!coach&&o.id&&S.routines[o.id]&&S.routines[o.id].bc){sh
 }
 
 /* ---------- DIET PLANS ---------- */
+const UNIT={gm:'g',GM:'g',ml:'ml',pc:'pc',cube:'cube',slice:'slice'};
+const fFind=n=>S.fMap&&S.fMap[String(n||'').toLowerCase()];
+const fUnit=n=>{const f=fFind(n);return f?(UNIT[f[5]]||f[5]):(S.supps||[]).some(x=>x.toLowerCase()===String(n).toLowerCase())?'':'g'};
+function mac(items){const t=[0,0,0,0];for(const it of items||[]){const f=fFind(it.n);const q=+it.q||0;if(!f||!q)continue;for(let k=0;k<4;k++)t[k]+=f[k+1]*q/100}return t}
+const macTxt=t=>`<span class="mac"><b>${Math.round(t[3])}</b> kcal · P ${Math.round(t[0])}g · C ${Math.round(t[1])}g · F ${Math.round(t[2])}g</span>`;
+const itTxt=it=>it.n+(it.q?' – '+it.q+(fUnit(it.n)?' '+fUnit(it.n):''):'');
+function foodList(){return `<datalist id="foodl">${(S.foods||[]).map(f=>`<option value="${esc(f[0])}">`).join('')}${(S.supps||[]).map(x=>`<option value="${esc(x)}">Supplement</option>`).join('')}</datalist>`}
 const MEAL0=['Early morning','Breakfast','Lunch','Evening snack','Dinner'];
 function dietCard(d,edit){return `<div class="card diet"><div class="row"><span style="font-size:22px">🥗</span><h3 class="sp">${esc(d.name)}</h3>${edit?`<button class="lnk" data-ed="${esc(d.id)}">Edit</button>`:''}</div>
- <div class="xs" style="margin-top:4px;color:var(--red);font-weight:700">${esc(dayTxt(d))}</div>
- ${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.t||'Meal')}</b><div class="sm" style="white-space:pre-line">${esc(m.f||'')}</div></div>`).join('')}
+ <div class="xs" style="margin-top:4px;color:var(--red);font-weight:700">Every day</div>
+ ${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.t||'Meal')}</b>${(m.items||[]).length?m.items.map(it=>`<div class="row sm" style="padding:2px 0"><span class="sp">${esc(it.n)}</span><span class="mut">${esc(it.q?it.q+' '+fUnit(it.n):'')}</span></div>`).join('')+(m.x?`<div class="sm mut" style="white-space:pre-line">${esc(m.x)}</div>`:'')+`<div class="xs" style="margin-top:3px">${macTxt(mac(m.items))}</div>`:`<div class="sm" style="white-space:pre-line">${esc(m.f||'')}</div>`}</div>`).join('')}
+ ${(d.meals||[]).some(m=>(m.items||[]).length)?`<div class="meal"><b>Daily total</b>${macTxt(mac((d.meals||[]).flatMap(m=>m.items||[])))}</div>`:''}
  ${d.note?`<p class="sm mut" style="margin:10px 0 0;white-space:pre-line">📝 ${esc(d.note)}</p>`:''}</div>`}
 function viewDiet(v){const c=curClient();const ds=dList(c.id);const td=new Date().getDay();
- const today=ds.filter(d=>!(d.days||[]).length||(d.days||[]).includes(td));const other=ds.filter(d=>!today.includes(d));
+ const today=ds;const other=[];
  v.innerHTML=`<button class="lnk" id="dBack" style="margin-top:12px">‹ ${coach?'All clients':'Workout plans'}</button>
  <div class="row" style="margin-top:6px"><h2 class="sp">Diet${coach?' · '+esc(c.name):' plan'}</h2>${coach?'<button class="btn" id="newD" style="flex:none">+ Add diet</button>':''}</div>
  <p class="mut sm" style="margin:4px 0 0">${coach?esc(c.name)+' sees these plans and gets a notification when you add or change one.':'Your meals from your coach.'}</p>
- ${today.length?`<h3 style="margin-top:16px">Today · ${DAYS[td]}</h3>${today.map(d=>dietCard(d,coach)).join('')}`:''}
+ ${today.length?`<h3 style="margin-top:16px">Daily diet</h3>${today.map(d=>dietCard(d,coach)).join('')}`:''}
  ${other.length?`<h3 style="margin-top:16px">Other days</h3>${other.map(d=>dietCard(d,coach)).join('')}`:''}
  ${ds.length?'':`<div class="card empty" style="margin-top:12px">${coach?`No diet plan for ${esc(c.name)} yet. Tap <b>+ Add diet</b>.`:'No diet plan yet. Your coach will add it here, and you will get a notification.'}</div>`}`;
  $('#dBack').onclick=()=>{location.hash=coach?'#clients':'#workout'};
@@ -791,21 +804,29 @@ function viewDiet(v){const c=curClient();const ds=dList(c.id);const td=new Date(
  v.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>openSheet({k:'d',id:b.dataset.ed}))}
 function sheetD(sh,o){if(!coach){popSheet();return}const d0=o.id?S.diets[o.id]:null;
  o.d=o.d||(d0?JSON.parse(JSON.stringify(d0)):{id:uid(),c:S.cur,name:'',days:[],meals:MEAL0.map(t=>({t,f:''})),note:''});const d=o.d;
- const re=()=>{const y=sh.scrollTop;sheetD(sh,o);sh.querySelectorAll('[data-close]').forEach(b=>b.onclick=popSheet);sh.scrollTop=y};
+ d.meals.forEach(m=>{m.items=m.items||[];if(m.f&&m.x==null&&!m.items.length){m.x=m.f}});const re=()=>{const y=sh.scrollTop;sheetD(sh,o);sh.querySelectorAll('[data-close]').forEach(b=>b.onclick=popSheet);sh.scrollTop=y};
  sh.innerHTML=`<div class="shhd"><button class="x" data-close aria-label="Back">‹</button><h2>${d0?'Edit diet':'New diet'} · ${esc(S.clients[d.c]?.name||'')}</h2><button class="btn" id="ds">Save</button></div>
  <div style="margin-top:12px"><input id="dn" placeholder="Plan name, e.g. Fat loss diet" value="${esc(d.name)}" maxlength="60" aria-label="Diet plan name"></div>
- <div class="mut sm" style="margin-top:12px">Days (leave empty for every day)</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${[1,2,3,4,5,6,0].map(x=>`<button class="chip${d.days.includes(x)?' on':''}" data-day="${x}" aria-pressed="${d.days.includes(x)}">${DAYS[x]}</button>`).join('')}</div>
- ${d.meals.map((m,i)=>`<div class="card"><div class="row"><input data-mt="${i}" value="${esc(m.t)}" placeholder="Meal, e.g. Breakfast · 8 AM" maxlength="60" style="font-weight:700"><button class="x" data-mr="${i}" aria-label="Remove meal">×</button></div><textarea data-mf="${i}" rows="3" placeholder="Foods and quantity, one per line&#10;e.g. 4 egg whites&#10;Oats 50 g with milk" style="width:100%;margin-top:8px;font:inherit">${esc(m.f)}</textarea></div>`).join('')}
+ <p class="mut xs" style="margin:8px 0 0">Every day, while ${esc(S.clients[d.c]?.name||'the client')}'s subscription is active.</p>
+ ${d.meals.map((m,i)=>`<div class="card"><div class="row"><input data-mt="${i}" value="${esc(m.t)}" placeholder="Meal, e.g. Breakfast · 8 AM" maxlength="60" style="font-weight:700"><button class="x" data-mr="${i}" aria-label="Remove meal">×</button></div>
+ ${(m.items||[]).map((it,j)=>`<div class="row fit"><span class="sp sm"><b>${esc(it.n)}</b> <span class="mut">${esc(it.q?it.q+' '+fUnit(it.n):'')}</span><br>${fFind(it.n)?macTxt(mac([it])):'<span class="mac">supplement / custom</span>'}</span><button class="x" data-ir="${i}:${j}" aria-label="Remove food">×</button></div>`).join('')}
+ <input data-fs="${i}" list="foodl" placeholder="🔍 Choose food, e.g. Chicken" style="margin-top:8px;width:100%" aria-label="Food"><div class="row" style="gap:6px;margin-top:6px"><input data-fq="${i}" type="number" inputmode="decimal" placeholder="Qty" style="flex:1;min-width:0" aria-label="Quantity"><span class="xs mut" data-fu="${i}" style="width:30px;flex:none">g</span><button class="btn" data-fa="${i}" style="flex:none;padding:8px 12px">+ Add</button></div>
+ ${(m.items||[]).length?`<div class="xs" style="margin-top:6px">Meal total: ${macTxt(mac(m.items))}</div>`:''}
+ <textarea data-mf="${i}" rows="2" placeholder="Other notes for this meal (optional)" style="width:100%;margin-top:8px;font:inherit">${esc(m.x||'')}</textarea></div>`).join('')}${foodList()}
+ ${d.meals.some(m=>(m.items||[]).length)?`<div class="card" style="text-align:center"><div class="xs mut" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Daily total</div><div style="margin-top:4px">${macTxt(mac(d.meals.flatMap(m=>m.items||[])))}</div></div>`:''}
  <button class="btn gh wide" id="dam" style="margin-top:8px">+ Add meal</button>
  <label class="sm mut" style="display:block;margin-top:12px">Notes (water, supplements, rules)<textarea id="dno" rows="3" style="width:100%;font:inherit;margin-top:6px" placeholder="3-4 litres water daily. No sugar.">${esc(d.note)}</textarea></label>
  <button class="btn wide" id="ds2" style="margin-top:12px">Save diet plan</button>${d0?'<button class="btn gh wide" id="dd" style="margin-top:8px">Delete diet plan</button>':''}`;
  sh.querySelector('#dn').oninput=e=>d.name=e.target.value;sh.querySelector('#dno').oninput=e=>d.note=e.target.value;
  sh.querySelectorAll('[data-mt]').forEach(x=>x.oninput=()=>d.meals[+x.dataset.mt].t=x.value);
- sh.querySelectorAll('[data-mf]').forEach(x=>x.oninput=()=>d.meals[+x.dataset.mf].f=x.value);
+ sh.querySelectorAll('[data-mf]').forEach(x=>x.oninput=()=>d.meals[+x.dataset.mf].x=x.value);
+ sh.querySelectorAll('[data-fs]').forEach(x=>x.oninput=()=>{const u=sh.querySelector(`[data-fu="${x.dataset.fs}"]`);if(u)u.textContent=fUnit(x.value)});
+ sh.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fa;const n=sh.querySelector(`[data-fs="${i}"]`).value.trim();const q=sh.querySelector(`[data-fq="${i}"]`).value.trim();if(!n)return toast('Choose a food first');const f=fFind(n);if(f&&!(+q>0))return toast('Enter the quantity in '+(UNIT[f[5]]||f[5]));const m=d.meals[i];m.items=m.items||[];m.items.push({n:f?f[0]:n,q});if(!f&&!(S.supps||[]).some(x=>x.toLowerCase()===n.toLowerCase()))toast('Not in the food list, added without calories');re()});
+ sh.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.ir.split(':').map(Number);d.meals[i].items.splice(j,1);re()});
  sh.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{d.meals.splice(+b.dataset.mr,1);re()});
  sh.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const x=+b.dataset.day;d.days=d.days.includes(x)?d.days.filter(y=>y!==x):[...d.days,x];re()});
  sh.querySelector('#dam').onclick=()=>{d.meals.push({t:'',f:''});re();setTimeout(()=>{const t=sh.querySelectorAll('[data-mt]');const l=t[t.length-1];if(l){l.scrollIntoView({block:'center',behavior:'smooth'});l.focus()}},60)};
- const save=async()=>{d.name=d.name.trim();if(!d.name)return toast('Give the diet plan a name');d.meals=d.meals.map(m=>({t:(m.t||'').trim(),f:(m.f||'').trim()})).filter(m=>m.f);if(!d.meals.length)return toast('Add foods to at least one meal');await put('diets',{...d});popSheet();render();toast('Diet saved for '+(S.clients[d.c]?.name||'client'))};
+ const save=async()=>{d.days=[];d.name=d.name.trim();if(!d.name)return toast('Give the diet plan a name');d.meals=d.meals.map(m=>{const items=(m.items||[]).filter(it=>it.n);const x=(m.x||'').trim();return {t:(m.t||'').trim(),items,x,f:[...items.map(itTxt),x].filter(Boolean).join('\n')}}).filter(m=>m.f);if(!d.meals.length)return toast('Add foods to at least one meal');await put('diets',{...d});popSheet();render();toast('Diet saved for '+(S.clients[d.c]?.name||'client'))};
  sh.querySelector('#ds').onclick=save;sh.querySelector('#ds2').onclick=save;
  const dd=sh.querySelector('#dd');if(dd)dd.onclick=()=>confirmBox('Delete diet plan?','The client will no longer see it.','Delete',async()=>{await del('diets',d.id);popSheet();render()});
 }
@@ -900,10 +921,10 @@ function inviteDialog(){dialog(`<div style="font-size:28px">📲</div><h3>Invite
   window.open('https://wa.me/'+ph.slice(1)+'?text='+encodeURIComponent(t.value),'_blank');close()}})}
 function gymDialog(back){const g=S.gym||{};const f=(id,l,v,ph,ta)=>`<label class="sm mut">${l}${ta?`<textarea id="${id}" rows="3" style="width:100%;font:inherit" placeholder="${esc(ph)}">${esc(v||'')}</textarea>`:`<input id="${id}" value="${esc(v||'')}" placeholder="${esc(ph)}" maxlength="200">`}</label>`;
  dialog(`<h3>Gym details</h3><p class="mut sm">Shown to your clients in the app and added to every WhatsApp invite.</p><div style="display:grid;gap:8px;max-height:60vh;overflow:auto">
- ${f('gn','Gym name',g.name,'Elite Fitness')}${f('ga','Address',g.address,'Street, area, city',1)}${f('gt','Timings',g.timings,'Mon-Sat 5 AM - 10 PM')}${f('gp','Gym phone',g.phone,'+91 98765 43210')}${f('gm','Google Maps link',g.map_url,'https://maps.app.goo.gl/...')}${f('gf','Plans & fees',g.fees,'Monthly ₹1500, Quarterly ₹4000 ...',1)}${f('go','Extra note',g.note,'Bring a towel and water bottle',1)}<b class="sm" style="margin-top:6px">Social media (shown on the login page)</b>${f('gi','Instagram',g.instagram,'@elitefitness or full link')}${f('gfb','Facebook',g.facebook,'page name or full link')}${f('gy','YouTube',g.youtube,'@channel or full link')}${f('gw','WhatsApp number',g.whatsapp,'98765 43210')}${f('ge','Owner email (email icon)',g.email,'you@gmail.com')}</div>
+ ${f('gn','Gym name',g.name,'Elite Fitness')}${f('ga','Address',g.address,'Street, area, city',1)}${f('gt','Timings',g.timings,'Mon-Sat 5 AM - 10 PM')}${f('gp','Gym phone',g.phone,'+91 98765 43210')}${f('gm','Google Maps link',g.map_url,'https://maps.app.goo.gl/...')}${f('gf','Plans & fees',g.fees,'Monthly ₹1500, Quarterly ₹4000 ...',1)}${f('go','Extra note',g.note,'Bring a towel and water bottle',1)}<b class="sm" style="margin-top:6px">Social media (shown on the login page)</b>${f('gi','Instagram',g.instagram,'@elitefitness or full link')}${f('gfb','Facebook',g.facebook,'page name or full link')}${f('gy','YouTube',g.youtube,'@channel or full link')}${f('gw','WhatsApp number',g.whatsapp,'98765 43210')}${f('ge','Owner email (email icon)',g.email,'you@gmail.com')}<b class="sm" style="margin-top:6px">Plan prices in ₹ (shown when a plan ends)</b>${Object.keys(PLANS).map(k=>`<label class="sm mut">${PLANS[k][0]}<input id="pr_${k}" type="number" inputmode="numeric" min="0" value="${esc(prices()[k]??'')}" placeholder="leave empty to hide"></label>`).join('')}</div>
  <p id="gmsg" class="sm" style="margin:6px 0 0;color:var(--red)"></p><div class="acts"><button class="btn gh" data-n>Cancel</button><button class="btn" data-y>Save</button></div>`,(d,close)=>{
  d.querySelector('[data-n]').onclick=()=>{close();if(back)inviteDialog()};
- d.querySelector('[data-y]').onclick=async()=>{const v=id=>d.querySelector('#'+id).value.trim()||null;const row={id:1,name:v('gn'),address:v('ga'),timings:v('gt'),phone:v('gp'),map_url:v('gm'),fees:v('gf'),note:v('go'),instagram:v('gi'),facebook:v('gfb'),youtube:v('gy'),whatsapp:v('gw'),email:v('ge'),updated_at:new Date().toISOString()};
+ d.querySelector('[data-y]').onclick=async()=>{const v=id=>d.querySelector('#'+id).value.trim()||null;const row={id:1,name:v('gn'),address:v('ga'),timings:v('gt'),phone:v('gp'),map_url:v('gm'),fees:v('gf'),note:v('go'),instagram:v('gi'),facebook:v('gfb'),youtube:v('gy'),whatsapp:v('gw'),email:v('ge'),prices:Object.fromEntries(Object.keys(PLANS).map(k=>[k,+(d.querySelector('#pr_'+k).value)||null])),updated_at:new Date().toISOString()};
   const {error}=await sb.from('gym_info').upsert(row);if(error){d.querySelector('#gmsg').textContent=navigator.onLine?'Could not save: '+error.message:'You are offline. Connect to save.';return}
   S.gym=row;ls.set('eft:gym',row);cache();close();toast('Gym details saved');if(back)inviteDialog();else render()}})}
 function gymCard(){const g=S.gym||{};const L=gymLines(g);if(!g.name&&!L.length&&!socLinks(g).length)return '';
@@ -964,6 +985,7 @@ async function startUser(user){if(authUser&&authUser.id===user.id)return;authUse
  try{await loadAll();S.mode='online';if(!S.clients[user.id]){const p={id:user.id,name:me.name,email:user.email};await sb.from('profiles').upsert(p);S.clients[user.id]={...p,role:'client'}}setMe();await flush()}catch(e){console.warn(e);if(S.mode==='loading')S.mode='offline';toast('Offline: showing data saved on this phone')}
  if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush()}
 async function boot(){
+ fetch('foods.json').then(r=>r.json()).then(j=>{S.foods=j.foods||[];S.supps=j.supplements||[];S.fMap={};S.foods.forEach(f=>S.fMap[f[0].toLowerCase()]=f)}).catch(()=>{});
  try{const r=await fetch('exercises.json');S.ex=await r.json();S.ex.sort((a,b)=>a.n.localeCompare(b.n));S.ex.forEach(x=>S.exMap[x.id]=x)}catch(e){$('#view').innerHTML='<p class="empty">Could not load the exercise library. Reload the page.</p>';return}
  if(!CFG.url||!CFG.anonKey||!window.supabase){render();return}
  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
