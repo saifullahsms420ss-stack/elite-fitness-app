@@ -446,7 +446,7 @@ let lastTab=null,animT;function render(){document.body.classList.toggle('noauth'
  if(v.classList.contains('anim'))requestAnimationFrame(()=>v.querySelectorAll('.kp .big,.stats b').forEach(countUp));movePill();
 }
 function noClient(){return `<div class="card hero" style="margin-top:20px"><img class="lg-l" src="logo.png" alt=""><img class="lg-d" src="logo-dark.png" alt=""><div><h2>No clients yet</h2><p class="mut">Send your clients this app's link. As soon as they create an account they appear in your Clients tab, with all their workouts and progress.</p><button class="btn" id="cpL">Copy app link</button></div></div>`}
-document.addEventListener('click',async e=>{if(e.target.id==='cpL'){try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied')}catch(x){toast(location.href.split('#')[0])}}});
+document.addEventListener('click',async e=>{if(e.target.id==='cpL'){try{await navigator.clipboard.writeText(appLink());toast('Link copied')}catch(x){toast(appLink())}}});
 
 
 /* ---------- subscriptions ---------- */
@@ -765,7 +765,7 @@ let cq='',cf='all';
 function clientSummary(c){const ws=wList(c.id);const tw=weekStart(Date.now()),lw=prevWeek(tw);let a={n:0,vol:0},b={n:0,vol:0};const wk=[];for(let i=0,k=tw;i<8;i++,k=prevWeek(k))wk.unshift({k,v:0});
  for(const w of ws){const s=wStats(w);const k=weekStart(w.start);if(k===tw){a.n++;a.vol+=s.vol}else if(k===lw){b.n++;b.vol+=s.vol}const x=wk.find(q=>q.k===k);if(x)x.v+=s.vol}
  return {ws,last:ws[0],a,b,wk}}
-const appLink=()=>location.href.split('#')[0];
+const appLink=()=>(window.EFT_CONFIG&&EFT_CONFIG.appUrl)||location.href.split('#')[0];
 function gymLines(g){g=g||{};return [g.address&&'📍 '+g.address,g.timings&&'🕒 '+g.timings,g.fees&&'💰 Plans & fees:\n'+g.fees,g.phone&&'📞 '+g.phone,g.map_url&&'🗺️ Location: '+g.map_url].filter(Boolean)}
 function inviteText(name){const g=S.gym||{};const gn=g.name||'Elite Fitness';const L=gymLines(g);
  return `Hi${name?' '+name:''}! 👋 Welcome to *${gn}* 💪\n\nTrack your workouts with our app *Elite Fitness Tracker*:\n${appLink()}\n\n1. Open the link\n2. Tap "New here? Create account" (use your mobile number)\n3. Add it to your home screen\n${L.length?'\n'+L.join('\n')+'\n':''}${g.note?'\n'+g.note+'\n':''}${(()=>{const L=socLinks(g).filter(x=>x[0]!=='wa');return L.length?'\nFollow us:\n'+L.map(x=>x[1]+': '+x[2]).join('\n')+'\n':''})()}\n- Coach Saif`}
