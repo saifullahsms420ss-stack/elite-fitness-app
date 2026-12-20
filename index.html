@@ -354,6 +354,15 @@ svg.line polyline{stroke:#2f6aa3}
 .pushc{border-color:rgba(59,127,196,.35)!important;background:linear-gradient(135deg,rgba(59,127,196,.10),#fff 70%)!important}
 #ov>.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .diet h3{color:var(--ink)}
+
+/* protection */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,video{-webkit-user-drag:none;pointer-events:auto}
+body.shield #app,body.shield #ov,body.shield #dlg{filter:blur(22px);opacity:.35;transition:none}
+@media print{body{display:none!important}}
+.greet{background:linear-gradient(135deg,#fff7e6,#fff 60%)!important;border-color:rgba(184,134,46,.35)!important;text-align:center}
+.annp.urg h3{color:#dc2626}.annp{text-align:center}
 </style>
 </head>
 <body>
@@ -596,7 +605,7 @@ function viewHome(v){pushCardLater();const c=curClient();const ds=coach?[]:dList
  v.innerHTML=`<div class="card"><div class="row"><div class="sp"><div class="mut sm">This week · ${esc(c.name)}</div><div class="big">${tw.length} workout${tw.length===1?'':'s'}</div><div class="mut sm">${fmtN(vol)} kg volume · ${sets} sets</div></div><button class="btn" id="go">${S.active?'Resume':'Start'} workout</button></div></div>
  ${S.active?`<div class="card row" style="border-color:var(--red)"><div class="sp"><b>Workout in progress</b><div class="mut xs">${esc(S.active.title)} · started ${esc(fmtTime(S.active.start))}</div></div><a class="btn" href="#workout">Resume</a></div>`:''}
  ${!S.active&&todayPlans(c.id).length?`<div class="card" style="border-color:var(--red)"><div class="mut sm">Today's plan${coach?' · '+esc(c.name):''}</div>${todayPlans(c.id).map(r=>`<div class="row" style="margin-top:8px"><b class="sp">${esc(r.name)}</b><button class="btn" data-tp="${esc(r.id)}">Start</button></div>`).join('')}</div>`:''}
- ${tdD.length?homeDiet(tdD[0]):''}
+ ${greetCard()}${tdD.length?homeDiet(tdD[0]):''}
  <h2 style="margin-top:18px">Workout history</h2>
  ${ws.length?ws.slice(0,30).map(workoutCard).join(''):`<div class="empty card"><img class="lg-l" src="logo.png" alt=""><img class="lg-d" src="logo-dark.png" alt="">No workouts logged for ${esc(c.name)} yet.<br>Tap <b>Start workout</b> to log the first one.</div>`}
  ${ws.length>30?'<p class="mut sm">Older workouts are in Progress → weekly history.</p>':''}`;
@@ -866,6 +875,45 @@ function pushCardLater(){setTimeout(()=>{const v=$('#view');if(!v||v.querySelect
  const on=$('#pushOn');if(on)on.onclick=enablePush;const x=$('#pushX');if(x)x.onclick=()=>{ls.set('eft:pushhide:'+authUser.id,Date.now()+3*DAY);v.querySelector('.pushc').remove()}},0)}
 function refreshPush(){if(pushOK()&&authUser&&Notification.permission==='granted')savePushSub(true)}
 
+/* ---------- ANNOUNCEMENTS + FESTIVAL WISHES ---------- */
+async function loadExtras(){if(!sb)return;try{const [a,g]=await Promise.all([sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(20),sb.from('greetings').select('*').order('day')]);if(!a.error)S.ann=a.data||[];if(!g.error)S.greet=g.data||[];ls.set('eft:extra',{ann:S.ann,greet:S.greet})}catch(e){}}
+const todayGreet=()=>(S.greet||[]).find(g=>g.day===isoD(Date.now()));
+function greetCard(){const g=todayGreet();return g?`<div class="card greet"><div style="font-size:15px;font-weight:800">${esc(g.title)}</div><div class="sm" style="margin-top:4px">${esc(g.body)}</div></div>`:''}
+function popAnnouncements(){if(!me||$('#dlg').innerHTML)return;const seen=ls.get('eft:annseen',[]);const now=Date.now();
+ const a=(S.ann||[]).filter(x=>x.created_by!==me.id&&!seen.includes(x.id)&&now-new Date(x.created_at).getTime()<(x.urgent?30:7)*DAY).sort((x,y)=>(y.urgent-x.urgent)||(new Date(y.created_at)-new Date(x.created_at)))[0];
+ if(a){dialog(`<div class="annp ${a.urgent?'urg':''}"><div style="font-size:34px">${a.urgent?'🚨':'📢'}</div><div class="xs" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${a.urgent?'#dc2626':'var(--sky)'}">${a.urgent?'Emergency message':'Message from your coach'}</div><h3 style="margin:6px 0">${esc(a.title)}</h3><p style="white-space:pre-line;margin:0">${esc(a.body)}</p><div class="xs mut" style="margin-top:8px">${esc(fmtD(String(a.created_at).slice(0,10)))}</div></div><div class="acts"><button class="btn" data-n>OK, got it</button></div>`,(d,c)=>d.querySelector('[data-n]').onclick=()=>{ls.set('eft:annseen',[...seen,a.id].slice(-60));c();setTimeout(popAnnouncements,300)});return}
+ const g=todayGreet();const k='eft:greet:'+isoD(now);if(g&&!localStorage.getItem(k)){localStorage.setItem(k,'1');dialog(`<div style="text-align:center"><div class="trophy" style="font-size:46px">${esc((g.title.match(/^\S+/)||['🎉'])[0])}</div><h3>${esc(g.title.replace(/^\S+\s*/,''))}</h3><p>${esc(g.body)}</p></div><div class="acts"><button class="btn" data-n>Thank you</button></div>`,(d,c)=>d.querySelector('[data-n]').onclick=c)}}
+function annDialog(){const list=(S.ann||[]).slice(0,8);
+ dialog(`<h3>📢 Message to all users</h3><p class="mut sm">Everyone sees it as a popup when they open the app, and gets a notification.</p><div style="display:grid;gap:8px"><input id="anT" maxlength="80" placeholder="Title, e.g. Gym closed today"><textarea id="anB" rows="4" maxlength="600" style="font:inherit" placeholder="Message"></textarea><label class="row sm" style="gap:8px"><input type="checkbox" id="anU" style="width:auto;min-height:0"> 🚨 Emergency (shows in red, stays on screen)</label></div>
+ <p id="anM" class="sm" style="color:#dc2626;margin:6px 0 0"></p><div class="acts"><button class="btn gh" data-n>Close</button><button class="btn" data-y>Send to all</button></div>
+ <button class="btn gh wide" id="anG" style="margin-top:10px">🎉 Festival & gym-day wishes</button>
+ ${list.length?`<div class="xs mut" style="margin-top:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Sent recently</div>${list.map(a=>`<div class="row sm" style="border-top:1px solid var(--line);padding:6px 0"><span class="sp">${a.urgent?'🚨':'📢'} <b>${esc(a.title)}</b><br><span class="xs mut">${esc(fmtD(String(a.created_at).slice(0,10)))}</span></span><button class="x" data-ad="${esc(a.id)}" aria-label="Delete">×</button></div>`).join('')}`:''}`,(d,close)=>{
+ d.querySelector('[data-n]').onclick=close;d.querySelector('#anG').onclick=()=>{close();greetDialog()};
+ d.querySelectorAll('[data-ad]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('announcements').delete().eq('id',b.dataset.ad);if(error)return toast(error.message);S.ann=S.ann.filter(x=>x.id!==b.dataset.ad);close();annDialog()});
+ d.querySelector('[data-y]').onclick=async()=>{const t=d.querySelector('#anT').value.trim(),bd=d.querySelector('#anB').value.trim(),u=d.querySelector('#anU').checked;if(!t)return d.querySelector('#anM').textContent='Write a title';
+  const {data,error}=await sb.from('announcements').insert({title:t,body:bd,urgent:u}).select().single();if(error){d.querySelector('#anM').textContent=navigator.onLine?'Could not send: '+error.message:'You are offline.';return}
+  S.ann=[data,...(S.ann||[])];close();toast('Sent to all users')}})}
+function greetDialog(){const today=isoD(Date.now());const up=(S.greet||[]).filter(g=>g.day>=today);
+ dialog(`<h3>🎉 Festival & gym-day wishes</h3><p class="mut sm">Sent to everyone as a notification at 7 AM on that day, and shown in the app.</p>
+ <div style="display:grid;gap:8px"><input id="grD" type="date" value="${today}"><input id="grT" maxlength="80" placeholder="Title, e.g. 🏋️ Happy Gym Day!"><textarea id="grB" rows="2" maxlength="300" style="font:inherit" placeholder="Message"></textarea></div>
+ <div class="acts"><button class="btn gh" data-n>Close</button><button class="btn" data-y>Save wish</button></div>
+ <div style="max-height:40vh;overflow:auto;margin-top:8px">${up.map(g=>`<div class="row sm" style="border-top:1px solid var(--line);padding:6px 0"><span style="width:74px;flex:none" class="xs mut">${esc(fmtD(g.day))}</span><span class="sp"><b>${esc(g.title)}</b>${g.sent?' <span class="xs mut">· sent</span>':''}</span><button class="lnk xs" data-ge="${g.id}">Edit</button><button class="x" data-gd="${g.id}" aria-label="Delete">×</button></div>`).join('')||'<p class="mut sm">No upcoming wishes.</p>'}</div>`,(d,close)=>{
+ let editId=null;d.querySelector('[data-n]').onclick=close;
+ d.querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>{const g=S.greet.find(x=>String(x.id)===b.dataset.ge);editId=g.id;d.querySelector('#grD').value=g.day;d.querySelector('#grT').value=g.title;d.querySelector('#grB').value=g.body;d.querySelector('[data-y]').textContent='Update wish'});
+ d.querySelectorAll('[data-gd]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('greetings').delete().eq('id',+b.dataset.gd);if(error)return toast(error.message);S.greet=S.greet.filter(x=>String(x.id)!==b.dataset.gd);close();greetDialog()});
+ d.querySelector('[data-y]').onclick=async()=>{const row={day:d.querySelector('#grD').value,title:d.querySelector('#grT').value.trim(),body:d.querySelector('#grB').value.trim(),sent:false};if(!row.day||!row.title)return toast('Pick a date and write a title');
+  const r=editId?await sb.from('greetings').update(row).eq('id',editId).select().single():await sb.from('greetings').upsert(row,{onConflict:'day'}).select().single();if(r.error)return toast('Could not save: '+r.error.message);
+  S.greet=[...(S.greet||[]).filter(x=>x.id!==r.data.id&&x.day!==r.data.day),r.data].sort((a,b)=>a.day.localeCompare(b.day));close();toast('Wish saved');greetDialog()}})}
+
+/* ---------- content protection ---------- */
+(function(){const ok=e=>e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]');
+ ['contextmenu','copy','cut','dragstart','selectstart'].forEach(t=>document.addEventListener(t,e=>{if(!ok(e))e.preventDefault()}));
+ const shield=on=>document.body.classList.toggle('shield',on);
+ document.addEventListener('visibilitychange',()=>shield(document.hidden));addEventListener('pagehide',()=>shield(true));addEventListener('pageshow',()=>shield(false));
+ addEventListener('keyup',e=>{if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('')}catch(x){}shield(true);setTimeout(()=>shield(false),1500);toast('Screenshots are not allowed in this app')}});
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[psc]$/i.test(e.key)&&!ok(e)){e.preventDefault()}});
+})();
+
 /* ---------- PROGRESS ---------- */
 const PM={vol:['Volume',' kg'],dur:['Duration',' min'],sets:['Sets',''],reps:['Reps',''],n:['Workouts','']};
 let pMetric='vol',pMode='w';
@@ -953,9 +1001,9 @@ function editMe(){dialog(`<h3>Edit details</h3><div style="display:grid;gap:10px
 function bindMe(){$('#edme').onclick=editMe;$('#out').onclick=signOut}
 function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='coach');const sums=cs.map(c=>({c,...clientSummary(c)})).sort((x,y)=>(y.last?y.last.start:0)-(x.last?x.last.start:0));
  const active=sums.filter(s=>s.a.n).length;const totVol=sums.reduce((t,s)=>t+s.a.vol,0);const idle=sums.filter(s=>!s.last||Date.now()-s.last.start>7*DAY).length;
- v.innerHTML=`<h2 style="margin:14px 0 4px">All clients</h2><p class="mut sm" style="margin:0">${cs.length} clients · tap a client to add a plan or see progress</p>
+ v.innerHTML=`${greetCard()}<h2 style="margin:14px 0 4px">All clients</h2><p class="mut sm" style="margin:0">${cs.length} clients · tap a client to add a plan or see progress</p>
  <div class="kp" style="margin-top:10px"><div><span>Trained this week</span><div class="big">${active}/${cs.length}</div></div><div><span>Total volume</span><div class="big">${fmtN(totVol)}<small style="font-size:16px"> kg</small></div></div><div><span>Unpaid / due soon</span><div class="big" style="${cs.some(c=>!['active'].includes(subInfo(c.id).state))?'color:var(--gold);-webkit-text-fill-color:var(--gold)':''}">${cs.filter(c=>['unpaid','expired'].includes(subInfo(c.id).state)).length} / ${cs.filter(c=>subInfo(c.id).state==='due').length}</div></div><div><span>Inactive 7+ days</span><div class="big" style="color:${idle?'var(--red)':'inherit'}">${idle}</div></div></div>
- <div class="row" style="margin-top:12px"><input id="cq" type="search" placeholder="Search name, phone or email" value="${esc(cq)}" aria-label="Search clients"><button class="icb wa" id="inv" title="Invite on WhatsApp" aria-label="Invite on WhatsApp">${IC.wa}</button><button class="icb" id="gym" title="Gym details" aria-label="Gym details">🏋️</button><button class="icb" id="cpL" title="Copy app link" aria-label="Copy app link">🔗</button></div>
+ <div class="row" style="margin-top:12px"><input id="cq" type="search" placeholder="Search name, phone or email" value="${esc(cq)}" aria-label="Search clients"><button class="icb wa" id="inv" title="Invite on WhatsApp" aria-label="Invite on WhatsApp">${IC.wa}</button><button class="icb" id="ann" title="Message all users" aria-label="Message all users">📢</button><button class="icb" id="gym" title="Gym details" aria-label="Gym details">🏋️</button><button class="icb" id="cpL" title="Copy app link" aria-label="Copy app link">🔗</button></div>
  <div class="seg" id="cfs">${[['all','All'],['unpaid','Unpaid'],['due','Due soon'],['active','Active']].map(([k,l])=>{const n=k==='all'?cs.length:cs.filter(c=>{const st=subInfo(c.id).state;return k==='unpaid'?['unpaid','expired','future'].includes(st):st===k}).length;return `<button data-cf="${k}" class="${cf===k?'on':''}">${l} (${n})</button>`}).join('')}</div>
  <div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
  const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future'].includes(st):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
@@ -967,7 +1015,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
   v.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDialog(b.dataset.sub));
   v.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;ls.set('eft:cur',S.cur);location.hash='#'+(b.dataset.to||'progress');if(b.dataset.add)setTimeout(()=>openSheet({k:'r',id:null}),150)})};
  v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
- $('#inv').onclick=inviteDialog;$('#gym').onclick=()=>gymDialog(false);if(sums.length)draw();$('#cq').oninput=e=>{cq=e.target.value;draw()}}
+ $('#inv').onclick=inviteDialog;$('#ann').onclick=annDialog;$('#gym').onclick=()=>gymDialog(false);if(sums.length)draw();$('#cq').oninput=e=>{cq=e.target.value;draw()}}
 function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=cs.filter(c=>subInfo(c.id).ok).length;
  v.innerHTML=`${meCard(true)}
  <div class="stats"><div><b>${cs.length}</b><span>Clients</span></div><div><b>${paid}</b><span>Active plans</span></div><div><b>${cs.length-paid}</b><span>Unpaid</span></div></div></div>
@@ -994,7 +1042,8 @@ async function startUser(user){if(authUser&&authUser.id===user.id)return;authUse
  const setMe=()=>{me=S.clients[user.id]||{id:user.id,name:(user.user_metadata&&user.user_metadata.name)||user.email.split('@')[0],email:user.email,role:'client'};coach=me.role==='coach';if(coach&&(!location.hash||location.hash==='#home'))location.hash='#clients';fixCur()};
  setMe();render();
  try{await loadAll();S.mode='online';if(!S.clients[user.id]){const p={id:user.id,name:me.name,email:user.email};await sb.from('profiles').upsert(p);S.clients[user.id]={...p,role:'client'}}setMe();await flush()}catch(e){console.warn(e);if(S.mode==='loading')S.mode='offline';toast('Offline: showing data saved on this phone')}
- if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush()}
+ const ex0=ls.get('eft:extra',null);if(ex0){S.ann=ex0.ann||[];S.greet=ex0.greet||[]}await loadExtras();
+ if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();setTimeout(popAnnouncements,900)}
 async function boot(){
  fetch('foods.json').then(r=>r.json()).then(j=>{S.foods=j.foods||[];S.supps=j.supplements||[];S.fMap={};S.foods.forEach(f=>S.fMap[f[0].toLowerCase()]=f)}).catch(()=>{});
  try{const r=await fetch('exercises.json');S.ex=await r.json();S.ex.sort((a,b)=>a.n.localeCompare(b.n));S.ex.forEach(x=>S.exMap[x.id]=x)}catch(e){$('#view').innerHTML='<p class="empty">Could not load the exercise library. Reload the page.</p>';return}
