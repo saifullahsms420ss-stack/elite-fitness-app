@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
@@ -301,6 +301,50 @@ tr.jd td{animation:flashOk .8s ease-out}tr.jd [data-a="done"]{animation:tickPop 
 @keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(229,9,20,0))}50%{filter:drop-shadow(0 0 18px rgba(229,9,20,.55))}}
 .lgw img{animation:pop .6s cubic-bezier(.2,.9,.3,1.15) both,logoGlow 3.6s .7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== White + Navy theme (2026-12-20, saif picked W3) ===== */
+:root{--rgb:31,59,87;--red:#1f3b57;--red2:#0f2236;--sky:#3b7fc4;--bg:#f5f7fa;--card:#ffffff;--card2:#f1f4f8;--ink:#111a24;--mut:#64707d;--line:rgba(15,34,54,.08);
+--gold:#b8862e;--navy:#1f3b57;--body:#d9dde2;--musc:#c3c9cf;--sec:#f6b3a6;--grad:linear-gradient(120deg,#0f2236,#1f3b57 40%,#2f6aa3 70%,#1f3b57);
+--glow:0 8px 20px -10px rgba(15,34,54,.55);--sh:0 1px 2px rgba(15,20,25,.04),0 10px 28px -18px rgba(15,34,54,.28)}
+body{background:radial-gradient(120% 340px at 50% 0,rgba(59,127,196,.10),transparent 70%),var(--bg)!important;color:var(--ink)}
+header.top{background:rgba(255,255,255,.86);position:relative}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#1f3b57,#3b7fc4,#b8862e,transparent);background-size:200% 100%;animation:gradMove 8s linear infinite;opacity:.7}
+.brand b{background:linear-gradient(90deg,#0f2236,#2f6aa3)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.who,.btn.gh,.chip,.icb:not(.wa),.sbtn:not(.ok),.seg,.tag:not(.pr),.done,.hbar div,.sets input,input,select,textarea{background:#f2f4f8;border-color:rgba(15,34,54,.09);color:var(--ink)}
+.card,.stats div,.kp>div{background:#fff;border-color:rgba(15,34,54,.07)}
+.kp>div{transition:transform .2s,box-shadow .2s}.kp>div:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(15,34,54,.4)}
+.big:not(.thumb){background:linear-gradient(180deg,#0f2236 30%,#2f6aa3)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.excard h3{color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:rgba(59,127,196,.55);box-shadow:0 0 0 4px rgba(59,127,196,.14)}
+.lnk{color:#1f5fa0}
+/* gradient buttons with moving shine */
+@keyframes gradMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.btn:not(.gh):not(.ok),.chip.on,.seg button.on,nav.tabs .pill,.cal span.on,#instBar,.av{background:var(--grad)!important;background-size:250% 250%!important;animation:gradMove 7s ease infinite;color:#fff}
+.btn:not(.gh):not(.ok)::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+nav.tabs{background:rgba(255,255,255,.92);border-color:rgba(15,34,54,.08);box-shadow:0 18px 40px -18px rgba(15,34,54,.38)}
+nav.tabs a{color:#64707d}nav.tabs a.on{color:#fff}
+.wkhead,.shhd{background:rgba(255,255,255,.9)}
+.dlg>div{background:#fff;border-color:rgba(15,34,54,.08);box-shadow:0 30px 80px -20px rgba(15,34,54,.4)}
+.restbar>div,.toast{background:#fff;color:var(--ink);border-color:rgba(15,34,54,.1);box-shadow:0 20px 40px -15px rgba(15,34,54,.35)}
+.bars i{background:linear-gradient(180deg,#d4dde8,#c2cedb)}
+.bars i.cur{background:linear-gradient(180deg,#3b7fc4,#1f3b57);box-shadow:0 0 18px -4px rgba(59,127,196,.6)}
+.hbar div i{background:linear-gradient(90deg,#1f3b57,#3b7fc4)}
+svg.line polyline{stroke:#2f6aa3}
+.thumb{border-color:rgba(15,34,54,.1);box-shadow:0 6px 16px -8px rgba(15,34,54,.35)}
+.chk{border-color:rgba(15,34,54,.25)}.rbg{stroke:rgba(15,34,54,.12)}
+.skel{background:linear-gradient(90deg,#eceff3 0,#f8f9fb 40%,#eceff3 80%);background-size:800px 100%}
+.rp{background:rgba(59,127,196,.25)}.btn .rp,.chip.on .rp,.seg button.on .rp{background:rgba(255,255,255,.3)}
+.own{background:linear-gradient(135deg,rgba(59,127,196,.12),rgba(31,59,87,.03) 60%),#fff;border-color:rgba(31,59,87,.2)}
+.excard{border-left-color:#2f6aa3}
+.sbtn:not(.ok){color:#1f3b57}
+/* login: soft moving navy/sky glow */
+.lgw::before{background:radial-gradient(closest-side,rgba(59,127,196,.22),rgba(31,59,87,.07) 55%,transparent 100%);animation:blob 9s ease-in-out infinite}
+@keyframes blob{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(18px,-10px) scale(1.06)}66%{transform:translate(-16px,8px) scale(.96)}}
+.lgc{border-color:rgba(31,59,87,.14);box-shadow:0 22px 50px -24px rgba(15,34,54,.4)}
+.lgw .tag{background:linear-gradient(90deg,#b8862e,#1f3b57,#3b7fc4);-webkit-background-clip:text;background-clip:text}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(59,127,196,0))}50%{filter:drop-shadow(0 6px 16px rgba(31,59,87,.35))}}
+@media (prefers-reduced-motion:reduce){header.top::after,.btn::after,.lgw::before{animation:none!important}}
 </style>
 </head>
 <body>
