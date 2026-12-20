@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light"><script>try{var m=localStorage.getItem("eft:mode");if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -380,6 +380,33 @@ html{background:var(--bg)}
 .bars>div:nth-child(2n) i:not(.cur) em{display:none}
 .bars i em{font-size:10px}
 .pushc .sp{min-width:0}
+
+/* ===== Dark mode ===== */
+html[data-mode=dark]{color-scheme:dark;--red:#4a8fd8;--red2:#2f6aa3;--sky:#6aa8ea;--bg:#0b1220;--card:#131c2b;--card2:#1a2536;--ink:#e8eef5;--mut:#8d9bad;--line:rgba(255,255,255,.08);--navy:#7fb0e6;--gold:#e0b25c;--grad:linear-gradient(120deg,#1f4e85,#2f6aa3 45%,#4a8fd8 75%,#2f6aa3);--sh:0 1px 0 rgba(255,255,255,.03) inset,0 14px 34px -22px rgba(0,0,0,.9);--body:#2a3646;--musc:#3a4859}
+html[data-mode=dark] body{background:radial-gradient(120% 340px at 50% 0,rgba(74,143,216,.14),transparent 70%),var(--bg)!important;color:var(--ink)}
+html[data-mode=dark] header.top{background:rgba(11,18,32,.86)}
+html[data-mode=dark] .brand b{background:linear-gradient(90deg,#ffffff,#9cc3e8)!important;-webkit-background-clip:text!important;background-clip:text!important}
+html[data-mode=dark] .card,html[data-mode=dark] .stats div,html[data-mode=dark] .kp>div{background:var(--card)!important;border-color:var(--line)!important}
+html[data-mode=dark] .who,html[data-mode=dark] .btn.gh,html[data-mode=dark] .chip,html[data-mode=dark] .icb:not(.wa),html[data-mode=dark] .sbtn:not(.ok):not(.pri),html[data-mode=dark] .seg,html[data-mode=dark] .tag:not(.pr),html[data-mode=dark] .done,html[data-mode=dark] .hbar div,html[data-mode=dark] .sets input,html[data-mode=dark] input,html[data-mode=dark] select,html[data-mode=dark] textarea{background:#1a2536;border-color:rgba(255,255,255,.09);color:var(--ink)}
+html[data-mode=dark] .sbtn:not(.ok):not(.pri){color:#cfe0f3}
+html[data-mode=dark] .big:not(.thumb){background:linear-gradient(180deg,#ffffff 30%,#9cc3e8)!important;-webkit-background-clip:text!important;background-clip:text!important}
+html[data-mode=dark] nav.tabs{background:rgba(19,28,43,.92);border-color:rgba(255,255,255,.08)}
+html[data-mode=dark] nav.tabs a{color:#8d9bad}
+html[data-mode=dark] .wkhead{background:rgba(11,18,32,.94)!important}
+html[data-mode=dark] .shhd,html[data-mode=dark] #ov>.sheet{background:var(--bg)}
+html[data-mode=dark] .dlg>div,html[data-mode=dark] .restbar>div,html[data-mode=dark] .toast{background:#131c2b!important;color:var(--ink);border-color:rgba(255,255,255,.1)}
+html[data-mode=dark] .bars i{background:linear-gradient(180deg,#2f3d50,#253244)}
+html[data-mode=dark] .lnk{color:#7fb0e6}
+html[data-mode=dark] .own,html[data-mode=dark] .pushc{background:linear-gradient(135deg,rgba(74,143,216,.16),rgba(19,28,43,1) 70%)!important;border-color:rgba(74,143,216,.3)!important}
+html[data-mode=dark] .greet{background:linear-gradient(135deg,rgba(224,178,92,.16),#131c2b 70%)!important}
+html[data-mode=dark] .card[style*="rgba(59,127,196"]{background:linear-gradient(135deg,rgba(74,143,216,.18),rgba(19,28,43,1))!important}
+html[data-mode=dark] .hd .nx{background:rgba(74,143,216,.14)}
+html[data-mode=dark] .mac b,html[data-mode=dark] .meal .mac b{color:var(--ink)}
+html[data-mode=dark] .thumb{background-color:#fff}
+html[data-mode=dark] .lg-l{display:none}html[data-mode=dark] .lg-d{display:block}
+html[data-mode=dark] .excard,html[data-mode=dark] .excard[style]{border-left-color:var(--line)!important}
+html[data-mode=dark] .skel{background:linear-gradient(90deg,#131c2b 0,#1c2738 40%,#131c2b 80%);background-size:800px 100%}
+html[data-mode=dark] .rbg{stroke:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
@@ -1018,6 +1045,7 @@ function editMe(){dialog(`<h3>Edit details</h3><div style="display:grid;gap:10px
   if(ph!==me.phone){const {error}=await sb.from('profiles').update({phone:ph}).eq('id',me.id);if(error){m.textContent=error.code==='23505'?'This number is already used by another account.':navigator.onLine?'Could not save: '+error.message:'You are offline. Connect to save.';return}}
   me={...me,name:nm,phone:ph};await put('clients',me);close();toast('Details saved');render()}})}
 function bindMe(){$('#edme').onclick=editMe;$('#out').onclick=signOut}
+function cleanWarn(c,last){const i=subInfo(c.id);if(i.ok)return '';const sb=i.s||{};const ts=[last?last.start:0,c.created?new Date(c.created).getTime():0,sb.status==='paid'&&sb.end_date?new Date(sb.end_date+'T23:59:59').getTime():0];const la=Math.max(...ts);if(!la)return '';const due=la+61*DAY;const left=Math.ceil((due-Date.now())/DAY);if(left>15||!(wList(c.id).length||rList(c.id).length||dList(c.id).length))return '';return `<div class="xs" style="color:#d97706;font-weight:700;margin-top:2px">⚠️ Unpaid & inactive: data will be removed ${left<=0?'tonight':'in '+left+' day'+(left>1?'s':'')}</div>`}
 function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='coach');const sums=cs.map(c=>({c,...clientSummary(c)})).sort((x,y)=>(y.last?y.last.start:0)-(x.last?x.last.start:0));
  const active=sums.filter(s=>s.a.n).length;const totVol=sums.reduce((t,s)=>t+s.a.vol,0);const idle=sums.filter(s=>!s.last||Date.now()-s.last.start>7*DAY).length;
  v.innerHTML=`${greetCard()}<h2 style="margin:14px 0 4px">All clients</h2><p class="mut sm" style="margin:0">${cs.length} clients · tap a client to add a plan or see progress</p>
@@ -1026,7 +1054,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
  <div class="seg" id="cfs">${[['all','All'],['unpaid','Unpaid'],['due','Due soon'],['active','Active']].map(([k,l])=>{const n=k==='all'?cs.length:cs.filter(c=>{const st=subInfo(c.id).state;return k==='unpaid'?['unpaid','expired','future'].includes(st):st===k}).length;return `<button data-cf="${k}" class="${cf===k?'on':''}">${l} (${n})</button>`}).join('')}</div>
  <div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
  const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future'].includes(st):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
-  return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total</div></div></button>
+  return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total</div>${cleanWarn(s.c,s.last)}</div></button>
   <div class="cr">${s.c.phone?`<div class="xs" style="display:flex;gap:6px;align-items:center"><a href="tel:${esc(s.c.phone)}" style="color:var(--ink);text-decoration:none">📞 ${esc(fmtPhone(s.c.phone))}</a></div>`:'<div class="xs mut">📞 No number yet</div>'}
   ${(()=>{const st=subInfo(s.c.id).state;const pay=st!=='active';return `<button class="sbtn ${pay?'ok':''}" data-sub="${esc(s.c.id)}">💳 ${st==='due'?'Renew':pay?'Mark paid':'Manage plan'}</button>`})()}</div></div>
   <button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="display:block;width:100%;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><div class="stats">${''}<div><b>${s.a.n}</b><span>This week ${dl(s.a.n,s.b.n)}</span></div><div><b>${fmtN(s.a.vol)} kg</b><span>Volume ${dl(s.a.vol,s.b.vol)}</span></div><div><b>${fmtN(s.b.vol)} kg</b><span>Last week</span></div></div></button>
@@ -1035,21 +1063,24 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
   v.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;ls.set('eft:cur',S.cur);location.hash='#'+(b.dataset.to||'progress');if(b.dataset.add)setTimeout(()=>openSheet({k:'r',id:null}),150)})};
  v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
  $('#inv').onclick=inviteDialog;$('#ann').onclick=annDialog;$('#gym').onclick=()=>gymDialog(false);if(sums.length)draw();$('#cq').oninput=e=>{cq=e.target.value;draw()}}
+function modeCard(){const m=document.documentElement.dataset.mode||'light';return `<div class="card"><div class="row"><h3 class="sp">Appearance</h3></div><div class="seg" id="modeSeg" style="margin-top:8px"><button data-md="light" class="${m==='light'?'on':''}">☀️ Light</button><button data-md="dark" class="${m==='dark'?'on':''}">🌙 Dark</button></div></div>`}
+function setMode(m){document.documentElement.dataset.mode=m;try{localStorage.setItem('eft:mode',m)}catch(e){}const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m==='dark'?'#0b1220':'#ffffff'}
+function bindMode(){document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{setMode(b.dataset.md);render()})}
 function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=cs.filter(c=>subInfo(c.id).ok).length;
  v.innerHTML=`${meCard(true)}
  <div class="stats"><div><b>${cs.length}</b><span>Clients</span></div><div><b>${paid}</b><span>Active plans</span></div><div><b>${cs.length-paid}</b><span>Unpaid</span></div></div></div>
  ${gymCard()}
  <div class="card"><div class="row"><h3 class="sp">Gym details</h3><button class="sbtn" id="gym3">🏋️ Edit</button></div><p class="mut sm" style="margin:6px 0 0">Address, timings, fees and social links shown to clients and in WhatsApp invites.</p></div>
- <div class="card"><h3>Your data</h3><p class="sm"><b id="psync"></b></p><button class="sbtn" id="syn">🔄 Sync now</button></div>`;
- bindMe();$('#gym3').onclick=()=>gymDialog(false);
+ ${modeCard()}<div class="card"><h3>Your data</h3><p class="sm"><b id="psync"></b></p><button class="sbtn" id="syn">🔄 Sync now</button></div>`;
+ bindMe();bindMode();$('#gym3').onclick=()=>gymDialog(false);
  $('#psync').textContent=S.sync==='Train like elite'?'✓ All changes synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()}}
 function viewProfile(v){const ws=wList(me.id);
  v.innerHTML=`${meCard(false)}
  <div class="stats"><div><b>${ws.length}</b><span>Workouts</span></div><div><b>${fmtN(ws.reduce((t,w)=>t+wStats(w).vol,0))} kg</b><span>Total volume</span></div><div><b>${ws[0]?esc(ago(ws[0].start)):'–'}</b><span>Last workout</span></div></div></div>
  <div class="card"><div class="row"><h3 class="sp">Subscription</h3>${subBadge(me.id)}</div><p class="mut sm" style="margin:6px 0 0">${(()=>{const i=subInfo(me.id);return i.s&&i.s.status==='paid'?'Plan: '+esc(PLANS[i.s.plan]?PLANS[i.s.plan][0]:'')+' · paid '+esc(fmtD(i.s.start_date))+(i.s.plan==='lifetime'?' · never expires':' · valid till '+esc(fmtD(i.s.end_date))):'Pay your coach to activate your plan.'})()}</p></div>
  ${gymCard()}
- <div class="card"><h3>Your data</h3><p class="mut sm">Every workout is saved on this phone first, so the app works without internet. It then syncs to your Elite Fitness account, where your coach can follow your progress.</p><p class="sm"><b id="psync"></b></p><button class="sbtn" id="syn">🔄 Sync now</button></div>`;
- $('#psync').textContent=S.sync==='Train like elite'?'✓ All changes synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()};bindMe()}
+ ${modeCard()}<div class="card"><h3>Your data</h3><p class="mut sm">Every workout is saved on this phone first, so the app works without internet. It then syncs to your Elite Fitness account, where your coach can follow your progress.</p><p class="sm"><b id="psync"></b></p><button class="sbtn" id="syn">🔄 Sync now</button></div>`;
+ $('#psync').textContent=S.sync==='Train like elite'?'✓ All changes synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()};bindMe();bindMode()}
 function signOut(){confirmBox('Sign out?',ls.get(qk(),[]).length?'Some changes have not synced yet and will be lost.':'You can sign in again any time.','Sign out',async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(ck());localStorage.removeItem(qk());localStorage.removeItem('eft:active')}catch(e){}location.hash='';location.reload()})}
 $('#whoBtn').onclick=()=>{location.hash=coach?'#me':'#clients'};
 addEventListener('hashchange',()=>{S.stack=[];drawSheet();window.scrollTo(0,0);render()});
