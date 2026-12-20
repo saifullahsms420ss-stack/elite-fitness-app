@@ -1,5 +1,5 @@
 // Offline support: keeps the app working without internet.
-const V='eft-v29';
+const V='eft-v30';
 const SHELL=['./','index.html','config.js','supabase.js','exercises.json','foods.json','logo.png','logo-dark.png','mark.png','mark-dark.png','thumbs.jpg','icon-192.png','icon-512.png','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

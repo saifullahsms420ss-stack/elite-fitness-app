@@ -363,6 +363,23 @@ body.shield #app,body.shield #ov,body.shield #dlg{filter:blur(22px);opacity:.35;
 @media print{body{display:none!important}}
 .greet{background:linear-gradient(135deg,#fff7e6,#fff 60%)!important;border-color:rgba(184,134,46,.35)!important;text-align:center}
 .annp.urg h3{color:#dc2626}.annp{text-align:center}
+
+/* polish 2026-12-21 */
+html{background:var(--bg)}
+.cact{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cact .btn{padding:8px 4px!important;font-size:11.5px;letter-spacing:.02em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow{display:grid;grid-template-columns:1fr repeat(4,40px);gap:8px;margin-top:12px;align-items:center}
+.srow input{min-width:0}
+@media(max-width:430px){.srow{grid-template-columns:repeat(4,1fr)}.srow input{grid-column:1/-1}.srow .icb{width:100%}}
+.seg button{font-size:13px;white-space:nowrap}
+.sbtn.pri{background:var(--grad);background-size:250% 250%;border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(15,34,54,.6)}
+.wkhead{background:rgba(245,247,250,.94)!important;margin:0 -16px;padding:10px 16px!important}
+.excard,.excard[style]{border-left:1px solid rgba(15,34,54,.07)!important}
+.sets .prev{font-size:12px;white-space:nowrap}
+.bars>div:nth-child(2n) small{visibility:hidden}
+.bars>div:nth-child(2n) i:not(.cur) em{display:none}
+.bars i em{font-size:10px}
+.pushc .sp{min-width:0}
 </style>
 </head>
 <body>
@@ -966,8 +983,10 @@ function clientSummary(c){const ws=wList(c.id);const tw=weekStart(Date.now()),lw
  return {ws,last:ws[0],a,b,wk}}
 const appLink=()=>(window.EFT_CONFIG&&EFT_CONFIG.appUrl)||location.href.split('#')[0];
 function gymLines(g){g=g||{};return [g.address&&'📍 '+g.address,g.timings&&'🕒 '+g.timings,g.fees&&'💰 Plans & fees:\n'+g.fees,g.phone&&'📞 '+g.phone,g.map_url&&'🗺️ Location: '+g.map_url].filter(Boolean)}
-function inviteText(name){const g=S.gym||{};const gn=g.name||'Elite Fitness';const L=gymLines(g);
- return `Hi${name?' '+name:''}! 👋 Welcome to *${gn}* 💪\n\nTrack your workouts with our app *Elite Fitness Tracker*:\n${appLink()}\n\n1. Open the link\n2. Tap "New here? Create account" (use your mobile number)\n3. Add it to your home screen\n${L.length?'\n'+L.join('\n')+'\n':''}${g.note?'\n'+g.note+'\n':''}${(()=>{const L=socLinks(g).filter(x=>x[0]!=='wa');return L.length?'\nFollow us:\n'+L.map(x=>x[1]+': '+x[2]).join('\n')+'\n':''})()}\n- Coach Saif`}
+function inviteText(name){const g=S.gym||{};const gn=g.name||'Elite Fitness';
+ const L=[g.address&&'Address: '+g.address,g.timings&&'Timings: '+g.timings,g.fees&&'Plans & fees: '+g.fees,g.phone&&'Phone: '+g.phone,g.map_url&&'Location: '+g.map_url].filter(Boolean);
+ const F=socLinks(g).filter(x=>x[0]!=='wa').map(x=>x[1]+': '+x[2].replace(/^mailto:/,''));
+ return `Welcome to *${gn}*${name?', '+name:''}.\n\nTrack your workouts and diet with our app *Elite Fitness Tracker*:\n${appLink()}\n\n1. Open the link\n2. Tap "Create account" and enter your mobile number\n3. Add the app to your home screen\n${L.length?'\n'+L.join('\n')+'\n':''}${g.note?'\n'+g.note+'\n':''}${F.length?'\nFollow us:\n'+F.join('\n')+'\n':''}\nCoach Saif`}
 function inviteDialog(){dialog(`<div style="font-size:28px">📲</div><h3>Invite on WhatsApp</h3><p class="mut sm">Enter the person's mobile number. WhatsApp opens with the app link and your gym details ready to send.</p>
  <div style="display:grid;gap:8px"><input id="ivp" type="tel" inputmode="tel" placeholder="Mobile number, e.g. 98765 43210" maxlength="16"><input id="ivn" placeholder="Name (optional)" maxlength="40">
  <label class="sm mut">Message<textarea id="ivt" rows="9" style="width:100%;font:inherit;font-size:13px"></textarea></label><p id="ivm" class="sm" style="margin:0;color:var(--red)"></p></div>
@@ -991,7 +1010,7 @@ function gymCard(){const g=S.gym||{};const L=gymLines(g);if(!g.name&&!L.length&&
  <div class="row" style="flex-wrap:wrap;margin-top:8px">${g.phone?`<a class="btn gh" href="tel:${esc(g.phone.replace(/[^0-9+]/g,''))}">📞 Call gym</a>`:''}${g.map_url&&/^https?:\/\//.test(g.map_url)?`<a class="btn gh" href="${esc(g.map_url)}" target="_blank" rel="noopener">🗺️ Directions</a>`:''}</div>${socRow(g)}</div>`}
 function meCard(isCoach){const badge=isCoach?'<span class="ownb">👑 Coach · Owner</span>':subBadge(me.id);
  return `<div class="card own" style="margin-top:14px"><div class="row" style="align-items:flex-start;gap:10px"><div style="flex:1;min-width:0;display:flex;gap:10px;align-items:center"><span class="av" style="width:48px;height:48px;font-size:20px">${esc(((me&&me.name)||'?').slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(me.name||'')}</b><div style="margin:3px 0">${badge}</div><div class="mut xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(me.email||'')}</div></div></div>
- <div class="cr"><div class="xs">📞 ${me.phone?esc(fmtPhone(me.phone)):'<span style="color:var(--red)">No number</span>'}</div><button class="sbtn ok" id="edme">✏️ Edit details</button><button class="sbtn" id="out">Sign out</button></div></div>`}
+ <div class="cr"><div class="xs">📞 ${me.phone?esc(fmtPhone(me.phone)):'<span style="color:var(--red)">No number</span>'}</div><button class="sbtn pri" id="edme">✏️ Edit details</button><button class="sbtn" id="out">Sign out</button></div></div>`}
 function editMe(){dialog(`<h3>Edit details</h3><div style="display:grid;gap:10px"><label class="sm mut">Name<input id="emn" value="${esc(me.name||'')}" maxlength="60" style="text-align:left"></label><label class="sm mut">Mobile number<input id="emp" type="tel" inputmode="tel" value="${esc(me.phone?fmtPhone(me.phone):'')}" maxlength="16" placeholder="98765 43210" style="text-align:left"></label><p id="emm" class="sm" style="margin:0;color:var(--red)"></p></div>
  <div class="acts"><button class="btn gh" data-n>Cancel</button><button class="btn" data-y>Save</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;
  d.querySelector('[data-y]').onclick=async()=>{const m=d.querySelector('#emm');const nm=d.querySelector('#emn').value.trim();const ph=normPhone(d.querySelector('#emp').value);
@@ -1003,7 +1022,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
  const active=sums.filter(s=>s.a.n).length;const totVol=sums.reduce((t,s)=>t+s.a.vol,0);const idle=sums.filter(s=>!s.last||Date.now()-s.last.start>7*DAY).length;
  v.innerHTML=`${greetCard()}<h2 style="margin:14px 0 4px">All clients</h2><p class="mut sm" style="margin:0">${cs.length} clients · tap a client to add a plan or see progress</p>
  <div class="kp" style="margin-top:10px"><div><span>Trained this week</span><div class="big">${active}/${cs.length}</div></div><div><span>Total volume</span><div class="big">${fmtN(totVol)}<small style="font-size:16px"> kg</small></div></div><div><span>Unpaid / due soon</span><div class="big" style="${cs.some(c=>!['active'].includes(subInfo(c.id).state))?'color:var(--gold);-webkit-text-fill-color:var(--gold)':''}">${cs.filter(c=>['unpaid','expired'].includes(subInfo(c.id).state)).length} / ${cs.filter(c=>subInfo(c.id).state==='due').length}</div></div><div><span>Inactive 7+ days</span><div class="big" style="color:${idle?'var(--red)':'inherit'}">${idle}</div></div></div>
- <div class="row" style="margin-top:12px"><input id="cq" type="search" placeholder="Search name, phone or email" value="${esc(cq)}" aria-label="Search clients"><button class="icb wa" id="inv" title="Invite on WhatsApp" aria-label="Invite on WhatsApp">${IC.wa}</button><button class="icb" id="ann" title="Message all users" aria-label="Message all users">📢</button><button class="icb" id="gym" title="Gym details" aria-label="Gym details">🏋️</button><button class="icb" id="cpL" title="Copy app link" aria-label="Copy app link">🔗</button></div>
+ <div class="srow"><input id="cq" type="search" placeholder="Search name, phone or email" value="${esc(cq)}" aria-label="Search clients"><button class="icb wa" id="inv" title="Invite on WhatsApp" aria-label="Invite on WhatsApp">${IC.wa}</button><button class="icb" id="ann" title="Message all users" aria-label="Message all users">📢</button><button class="icb" id="gym" title="Gym details" aria-label="Gym details">🏋️</button><button class="icb" id="cpL" title="Copy app link" aria-label="Copy app link">🔗</button></div>
  <div class="seg" id="cfs">${[['all','All'],['unpaid','Unpaid'],['due','Due soon'],['active','Active']].map(([k,l])=>{const n=k==='all'?cs.length:cs.filter(c=>{const st=subInfo(c.id).state;return k==='unpaid'?['unpaid','expired','future'].includes(st):st===k}).length;return `<button data-cf="${k}" class="${cf===k?'on':''}">${l} (${n})</button>`}).join('')}</div>
  <div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
  const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future'].includes(st):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
@@ -1011,7 +1030,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
   <div class="cr">${s.c.phone?`<div class="xs" style="display:flex;gap:6px;align-items:center"><a href="tel:${esc(s.c.phone)}" style="color:var(--ink);text-decoration:none">📞 ${esc(fmtPhone(s.c.phone))}</a></div>`:'<div class="xs mut">📞 No number yet</div>'}
   ${(()=>{const st=subInfo(s.c.id).state;const pay=st!=='active';return `<button class="sbtn ${pay?'ok':''}" data-sub="${esc(s.c.id)}">💳 ${st==='due'?'Renew':pay?'Mark paid':'Manage plan'}</button>`})()}</div></div>
   <button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="display:block;width:100%;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><div class="stats">${''}<div><b>${s.a.n}</b><span>This week ${dl(s.a.n,s.b.n)}</span></div><div><b>${fmtN(s.a.vol)} kg</b><span>Volume ${dl(s.a.vol,s.b.vol)}</span></div><div><b>${fmtN(s.b.vol)} kg</b><span>Last week</span></div></div></button>
-  <div class="row" style="gap:8px;margin-top:8px"><button class="btn" data-pick="${esc(s.c.id)}" data-to="workout" data-add="1" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">+ Add plan</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="workout" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Plans (${rList(s.c.id).length})</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="diet" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Diet (${dList(s.c.id).length})</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Progress</button></div></div>`}).join('');
+  <div class="cact"><button class="btn" data-pick="${esc(s.c.id)}" data-to="workout" data-add="1" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">+ Plan</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="workout" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Plans (${rList(s.c.id).length})</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="diet" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Diet (${dList(s.c.id).length})</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Progress</button></div></div>`}).join('');
   v.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDialog(b.dataset.sub));
   v.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;ls.set('eft:cur',S.cur);location.hash='#'+(b.dataset.to||'progress');if(b.dataset.add)setTimeout(()=>openSheet({k:'r',id:null}),150)})};
  v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
