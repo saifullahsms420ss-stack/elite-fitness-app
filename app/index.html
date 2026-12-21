@@ -462,7 +462,37 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 .toast,#toast{border-radius:999px!important}
 
 /* v47: body, badges, check-in, receipts */
-.strow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.prem{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;margin:0 0 10px;padding:14px 16px;border-radius:20px;color:#fff;position:relative;overflow:hidden;
+ background:radial-gradient(120% 160% at 0% 0%,#2a5480 0%,#132b45 50%,#0a1828 100%);box-shadow:0 18px 40px -22px rgba(10,24,40,.85),inset 0 0 0 1px rgba(232,194,122,.22)}
+.prem::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,236,190,.16) 50%,transparent 65%);transform:translateX(-100%);animation:psh 5s ease-in-out infinite}
+@keyframes psh{0%,55%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+.prem::after{content:"";position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,194,122,.22),transparent)}
+.gold{background:linear-gradient(180deg,#fff3cf,#e8c27a 45%,#b8862e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pfl{display:flex;flex-direction:column;align-items:center;min-width:62px;position:relative;z-index:1}
+.pfl .fl,.bh1 .fl{font-size:22px;filter:drop-shadow(0 0 10px rgba(255,140,40,.75));animation:flk 1.8s ease-in-out infinite}
+@keyframes flk{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
+.pfl b{font:900 30px/1 "Inter Tight",Inter,sans-serif}.pl{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:700}.pl b{color:#e8c27a;font-size:13px}
+.pmid{min-width:0;position:relative;z-index:1}
+.wks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.wks i{height:7px;border-radius:99px;background:rgba(255,255,255,.12)}
+.wks i.on{background:linear-gradient(90deg,#b8862e,#f3d48e);box-shadow:0 0 8px rgba(232,194,122,.5)}.wks i.now{outline:1.5px solid rgba(255,255,255,.55);outline-offset:1.5px}
+.nxt{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;margin-top:9px;color:rgba(255,255,255,.8)}.nxt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxt em{font-style:normal;color:#e8c27a;font-weight:700}
+.pbar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8862e,#f3d48e)}
+.pbar.sm{background:var(--card2,#e9edf2);height:4px;width:80%;margin:4px auto 0}
+.pmed{display:flex;flex-direction:column;align-items:flex-end;gap:6px;position:relative;z-index:1}.stk{display:flex}.stk .med{margin-left:-10px}.stk .med:first-child{margin-left:0}
+.med{width:52px;height:52px;border-radius:50%;display:inline-grid;place-items:center;position:relative;flex:none;
+ background:conic-gradient(from 210deg,#7a5418,#f3d48e,#b8862e,#fff3cf,#b8862e,#7a5418);box-shadow:0 6px 16px -6px rgba(122,84,24,.7)}
+.med i{font-style:normal;width:80%;height:80%;border-radius:50%;display:grid;place-items:center;font-size:22px;background:radial-gradient(circle at 35% 28%,#2a5480,#0f2236 75%);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,243,207,.5)}
+.med.off{background:conic-gradient(from 210deg,#aeb7c2,#eef1f5,#c9d0d9,#fff,#c9d0d9,#aeb7c2);box-shadow:none}.med.off i{background:radial-gradient(circle at 35% 28%,#f3f5f8,#dfe4ea);filter:grayscale(1);opacity:.55}
+.med s{position:absolute;right:-2px;bottom:-2px;font-size:11px;text-decoration:none;background:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.med.xs{width:30px;height:30px;box-shadow:0 0 0 2px #0f2236}.med.xs i{font-size:13px}.med.sm{width:40px;height:40px}.med.sm i{font-size:17px}.med.lg{width:110px;height:110px}.med.lg i{font-size:50px}
+.bhero{margin:-6px -6px 0;padding:18px;border-radius:18px;color:#fff;background:radial-gradient(120% 160% at 0% 0%,#2a5480 0%,#132b45 50%,#0a1828 100%);box-shadow:inset 0 0 0 1px rgba(232,194,122,.22)}
+.bh1{display:flex;align-items:center;gap:12px}.bh1 .fl{font-size:34px}.bh1 b{display:block;font:900 40px/1 "Inter Tight",Inter,sans-serif}.bh1 span:last-child,.bh2 span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:700}
+.bh2{display:flex;gap:22px;margin:12px 0}.bh2 b{display:block;font-size:20px;color:#e8c27a}.bhero .wks i{height:9px}.bhero p{margin:8px 0 0;font-size:11.5px;color:rgba(255,255,255,.6)}
+.nbw{position:relative;display:grid;place-items:center;height:150px}.nbw .med{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.nbw .rays{position:absolute;width:190px;height:190px;border-radius:50%;background:repeating-conic-gradient(rgba(232,194,122,.28) 0 10deg,transparent 10deg 24deg);animation:spin 14s linear infinite;mask:radial-gradient(closest-side,#000 40%,transparent);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent)}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}@keyframes spin{to{transform:rotate(1turn)}}
+.kick2{text-align:center;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.strow{display:none}
 .stc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;font:inherit;color:inherit;transition:transform .2s}
 .stc:active{transform:scale(.97)}.stc .e{font-size:17px;line-height:1.2}.stc b{font-size:17px;line-height:1.2}.stc span:last-child{font-size:11px;color:var(--mut)}.stc.on{border-color:#22c55e;background:rgba(34,197,94,.06)}
 .bodyc .big{font-size:26px;font-weight:800}.bodyc .spk{flex:none;margin:0 6px}
@@ -472,10 +502,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 .blist{display:grid;gap:6px;max-height:46vh;overflow:auto}.brow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px}
 .brow img{width:46px;height:46px;object-fit:cover;border-radius:10px;display:block}.bph{width:46px;height:46px;display:grid;place-items:center;font-size:20px;background:var(--card2,#f1f4f8);border-radius:10px;flex:none}
 .bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:56vh;overflow:auto}
-.bdg div{text-align:center;padding:12px 6px;border-radius:16px;background:linear-gradient(160deg,rgba(184,134,46,.12),rgba(59,127,196,.08));display:flex;flex-direction:column;gap:2px}
-.bdg span{font-size:28px}.bdg b{font-size:12.5px;line-height:1.2}.bdg i{font-style:normal;font-size:10.5px;color:var(--mut);line-height:1.25}
-.bdg .off{background:var(--card2,#f1f4f8)}.bdg .off span{filter:grayscale(1);opacity:.4}
-.bdrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:24px}
+.bdg>div{text-align:center;padding:12px 6px;border-radius:16px;background:linear-gradient(170deg,rgba(232,194,122,.16),rgba(232,194,122,.03));box-shadow:inset 0 0 0 1px rgba(184,134,46,.18);display:flex;flex-direction:column;align-items:center;gap:3px}
+.bdg b{font-size:12.5px;line-height:1.2;margin-top:4px}.bdg>div>i{font-style:normal;font-size:10.5px;color:var(--mut);line-height:1.25}
+.bdg>div.off{background:var(--card2,#f4f6f9);box-shadow:none}
+.bdrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.prem::before,.fl,.rays,.nbw .med{animation:none!important}}
 .qrbox{background:#fff;border-radius:18px;padding:10px;max-width:280px;margin:0 auto}.qrbox svg{width:100%;height:auto;display:block}
 .chkl{display:flex;flex-wrap:wrap;gap:6px}.chkl span{font-size:12.5px;background:rgba(34,197,94,.1);border-radius:999px;padding:4px 10px;font-weight:600}.chkl i{font-style:normal;color:var(--mut);font-weight:500}
 .waacts{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
@@ -800,7 +831,7 @@ function finish(){const a=S.active;const st=wStats(a);if(!st.sets){toast('Comple
  const undone=a.ex.reduce((n,e)=>n+e.sets.filter(s=>!s.done).length,0);
  const b0=new Set(badgesOf(a.c).filter(x=>x.on).map(x=>x.id));const go=async()=>{const w={id:a.id,c:a.c,title:a.title,start:a.start,end:a.edit?a.edit.end:Date.now(),ex:a.ex.map(e=>({id:e.id,note:e.note||'',rest:e.rest,sets:e.sets.filter(isDone).map(s=>({k:s.k||'n',kg:+s.kg||0,r:+s.r||0,sec:+s.sec||0,done:true}))})).filter(e=>e.sets.length)};
   await put('workouts',w);S.active=null;saveActive();stopRest();location.hash='#home';render();openSheet({k:'w',id:w.id,fresh:true});
-  setTimeout(()=>{const nb=badgesOf(w.c).filter(x=>x.on&&!b0.has(x.id));let pr=0;try{pr=prsFor(w).length}catch(e){}if(nb.length)toast('🏅 New badge: '+nb.map(x=>x.e+' '+x.t).join(', '));else if(pr)toast('🏆 '+pr+' new personal best'+(pr>1?'s':'')+'!')},1200)};
+  setTimeout(()=>{const nb=badgesOf(w.c).filter(x=>x.on&&!b0.has(x.id));let pr=0;try{pr=prsFor(w).length}catch(e){}if(nb.length)newBadge(nb);else if(pr)toast('🏆 '+pr+' new personal best'+(pr>1?'s':'')+'!')},1200)};
  if(undone)confirmBox('Finish workout?',`${undone} unfinished set${undone>1?'s':''} will not be saved.`,'Finish',go,false);else go()}
 function viewStart(v){const c=curClient();const rs=rList(c.id);const td=new Date().getDay();
  const sortP=a=>a.sort((x,y)=>(y.bc-x.bc));
@@ -999,7 +1030,7 @@ async function savePushSub(quiet){try{const reg=await navigator.serviceWorker.re
 async function enablePush(){if(!pushOK())return toast('This browser does not support notifications');
  const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for this app.');render();return}
  if(await savePushSub(false)){toast('🔔 Notifications are on');render()}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bdg],[data-chk]');if(b&&b.closest('#view')){const c=curClient()||me;if(b.hasAttribute('data-bdg'))badgesDialog(c);else if(!coach&&!inToday(c.id))chkInfo();return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bdg]');if(b&&b.closest('#view')){badgesDialog(curClient()||me);return}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(t&&t.closest('#view')){location.hash='#'+t.dataset.nav}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest&&e.target.closest('[data-nav],[data-cf2]');if(t)t.click()}});
 function pushCardHTML(){if(!authUser||!sb)return '';const iosNeedsInstall=isIOS()&&!isStandalone();
@@ -1149,7 +1180,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
  <div class="seg" id="cfs">${[['all','All'],['unpaid','Unpaid'],['due','Due soon'],['active','Active']].map(([k,l])=>{const n=k==='all'?cs.length:cs.filter(c=>{const st=subInfo(c.id).state;return k==='unpaid'?['unpaid','expired','future'].includes(st):st===k}).length;return `<button data-cf="${k}" class="${cf===k||(cf==='ok'&&k==='active')?'on':''}">${l} (${n})</button>`}).join('')}</div>
  <div id="cfn" class="xs mut" style="margin:6px 2px 0"></div><div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
  const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future','due'].includes(st):cf==='ok'?['active','due'].includes(st):cf==='trained'?s.a.n>0:cf==='idle'?(!s.last||Date.now()-s.last.start>7*DAY):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
-  return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total${inToday(s.c.id)?' · ✅ in gym today':visitsMonth(s.c.id)?' · 📍 '+visitsMonth(s.c.id)+' visits':''}</div>${cleanWarn(s.c,s.last)}</div></button>
+  return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total</div>${cleanWarn(s.c,s.last)}</div></button>
   <div class="cr">${s.c.phone?`<div class="xs" style="display:flex;gap:6px;align-items:center"><a href="tel:${esc(s.c.phone)}" style="color:var(--ink);text-decoration:none">📞 ${esc(fmtPhone(s.c.phone))}</a></div>`:'<div class="xs mut">📞 No number yet</div>'}
   ${(()=>{const st=subInfo(s.c.id).state;const pay=st!=='active';return `<button class="sbtn ${pay?'ok':''}" data-sub="${esc(s.c.id)}">💳 ${st==='due'?'Renew':pay?'Mark paid':'Manage plan'}</button>`})()}</div></div>
   <button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="display:block;width:100%;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><div class="stats">${''}<div><b>${s.a.n}</b><span>This week ${dl(s.a.n,s.b.n)}</span></div><div><b>${fmtN(s.a.vol)} kg</b><span>Volume ${dl(s.a.vol,s.b.vol)}</span></div><div><b>${fmtN(s.b.vol)} kg</b><span>Last week</span></div></div></button>
@@ -1185,11 +1216,11 @@ async function slidesDialog(){let list=[];try{const r=await sb.from('site_slides
 function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=cs.filter(c=>subInfo(c.id).ok).length;
  v.innerHTML=`${meCard(true)}
  <div class="stats sgo"><button data-go="all"><b>${cs.length}</b><span>Clients ›</span></button><button data-go="ok"><b>${paid}</b><span>Active ›</span></button><button data-go="unpaid"><b>${cs.length-paid}</b><span>Unpaid ›</span></button></div></div>
- ${attendCard()}${gymCard()}
+ ${gymCard()}
  <div class="card"><div class="row"><h3 class="sp">Gym details</h3><button class="sbtn" id="gym3">🏋️ Edit</button></div><p class="mut sm" style="margin:6px 0 0">Address, timings, prices, services and social links. Shown in the app, in WhatsApp invites and on the website.</p></div>
  <div class="card"><div class="row"><h3 class="sp">Website photos</h3><button class="sbtn" id="sld">🖼️ Manage</button></div><p class="mut sm" style="margin:6px 0 0">Testimonials, achievements and gym photos shown as a slider on theelitefit.in.</p></div>
  <div class="card row ydata"><div class="sp"><b class="sm">Your data</b><div class="xs mut" id="psync"></div></div><button class="sbtn" id="syn">🔄 Sync</button></div>`;
- bindMe();$('#gym3').onclick=()=>gymDialog(false);v.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cf=x.dataset.go;cq='';location.hash='#clients'});$('#sld').onclick=slidesDialog;$('#qrB').onclick=qrDialog;
+ bindMe();$('#gym3').onclick=()=>gymDialog(false);v.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cf=x.dataset.go;cq='';location.hash='#clients'});$('#sld').onclick=slidesDialog;
  $('#psync').textContent=S.sync==='Train like elite'?'✓ Saved and synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()}}
 function viewProfile(v){const ws=wList(me.id);
  v.innerHTML=`${meCard(false)}
@@ -1212,9 +1243,8 @@ async function startUser(user){if(authUser&&authUser.id===user.id)return;authUse
  try{await loadAll();S.mode='online';if(!S.clients[user.id]){const p={id:user.id,name:me.name,email:user.email};await sb.from('profiles').upsert(p);S.clients[user.id]={...p,role:'client'}}setMe();await flush()}catch(e){console.warn(e);if(S.mode==='loading')S.mode='offline';toast('Offline: showing data saved on this phone')}
  const ex0=ls.get('eft:extra',null);if(ex0){S.ann=ex0.ann||[];S.greet=ex0.greet||[]}await loadExtras();
  {const v7=ls.get(v47k(),null);if(v7){S.body=v7.body||[];S.chk=v7.chk||[]}}await loadV47();
- if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();doCheckin();setTimeout(popAnnouncements,900)}
+ if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();setTimeout(popAnnouncements,900)}
 async function boot(){
- ckFromHash();addEventListener('hashchange',()=>{if(ckFromHash()){render();doCheckin()}});
  fetch('foods.json').then(r=>r.json()).then(j=>{S.foods=j.foods||[];S.supps=j.supplements||[];S.fMap={};S.foods.forEach(f=>S.fMap[f[0].toLowerCase()]=f)}).catch(()=>{});
  try{const r=await fetch('exercises.json');S.ex=await r.json();S.ex.sort((a,b)=>a.n.localeCompare(b.n));S.ex.forEach(x=>S.exMap[x.id]=x)}catch(e){$('#view').innerHTML='<p class="empty">Could not load the exercise library. Reload the page.</p>';return}
  if(!CFG.url||!CFG.anonKey||!window.supabase){render();return}
@@ -1232,10 +1262,8 @@ const fmtW=x=>(+x).toFixed(1).replace(/\.0$/,'');
 const bList=id=>(S.body||[]).filter(b=>b.user_id===id).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:((a.created_at||'')<(b.created_at||'')?-1:1));
 const cList=id=>(S.chk||[]).filter(x=>x.user_id===id);
 const monthKey=()=>isoD(Date.now()).slice(0,7);
-const visitsMonth=id=>cList(id).filter(x=>String(x.day).startsWith(monthKey())).length;
-const inToday=id=>cList(id).some(x=>x.day===isoD(Date.now()));
 const v47k=()=>ck()+':v47';
-async function loadV47(){if(!sb)return;try{const [b,c]=await Promise.all([fetchAll('body_logs'),fetchAll('checkins')]);S.body=b||[];S.chk=c||[];ls.set(v47k(),{body:S.body,chk:S.chk})}catch(e){}}
+async function loadV47(){if(!sb)return;try{const b=await fetchAll('body_logs');S.body=b||[];ls.set(v47k(),{body:S.body,chk:S.chk})}catch(e){}}
 
 function spark(vals){if(vals.length<2)return '';const W=96,H=36,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
  const pts=vals.map((v,i)=>`${(i*(W-4)/(vals.length-1)+2).toFixed(1)},${(H-3-(v-mn)/r*(H-6)).toFixed(1)}`).join(' ');
@@ -1270,53 +1298,37 @@ async function bodyHistory(c){const L=bList(c.id).slice().reverse();const ph=L.f
    const {error}=await sb.from('body_logs').delete().eq('id',x.id);if(error){toast('Could not delete: '+error.message);return}if(x.photo)sb.storage.from('progress').remove([x.photo]).catch(()=>{});
    S.body=S.body.filter(y=>y.id!==x.id);ls.set(v47k(),{body:S.body,chk:S.chk});b.closest('.brow').remove();render()})})}
 
-/* streaks + badges */
+/* streaks + badges (premium v49) */
 function streakOf(id){const ks=[...new Set(wList(id).map(w=>weekStart(w.start)))].sort((a,b)=>b-a);const set=new Set(ks);let k=weekStart(Date.now());if(!set.has(k))k=prevWeek(k);let cur=0;while(set.has(k)){cur++;k=prevWeek(k)}
- let best=0,run=0,prev=null;ks.slice().reverse().forEach(x=>{run=(prev!=null&&prevWeek(x)===prev)?run+1:1;best=Math.max(best,run);prev=x});return {cur,best:Math.max(best,cur)}}
-const BADGES=[['first','🎯','First workout','Finish your first workout',s=>s.n>=1],['w10','💪','10 workouts','Finish 10 workouts',s=>s.n>=10],['w25','🏋️','25 workouts','Finish 25 workouts',s=>s.n>=25],['w50','🦾','50 workouts','Finish 50 workouts',s=>s.n>=50],['w100','👑','100 workouts','Finish 100 workouts',s=>s.n>=100],
- ['busy','📅','Busy week','3 workouts in one week',s=>s.maxWeek>=3],['s4','🔥','4-week streak','Train every week for 4 weeks',s=>s.best>=4],['s12','⚡','12-week streak','Train every week for 12 weeks',s=>s.best>=12],
- ['early','🌅','Early bird','10 workouts before 7 AM',s=>s.early>=10],['v10','🧱','10 tonnes','Lift 10,000 kg in total',s=>s.vol>=1e4],['v100','🏔️','100 tonnes','Lift 100,000 kg in total',s=>s.vol>=1e5],
- ['pr10','🏆','PR hunter','Set 10 personal bests',s=>s.prs>=10],['chk20','📍','Regular','Check in at the gym 20 times',s=>s.chk>=20]];
+ let best=0,run=0,prev=null;ks.slice().reverse().forEach(x=>{run=(prev!=null&&prevWeek(x)===prev)?run+1:1;best=Math.max(best,run);prev=x});
+ const w8=[];for(let i=0,q=weekStart(Date.now());i<8;i++,q=prevWeek(q))w8.unshift({on:set.has(q),now:i===0});return {cur,best:Math.max(best,cur),w8}}
+const BADGES=[['first','🎯','First workout','Finish your first workout','n',1],['w10','💪','10 workouts','Finish 10 workouts','n',10],['w25','🏋️','25 workouts','Finish 25 workouts','n',25],['w50','🦾','50 workouts','Finish 50 workouts','n',50],['w100','👑','Century','Finish 100 workouts','n',100],
+ ['busy','📅','Busy week','3 workouts in one week','maxWeek',3],['s4','🔥','On fire','4-week streak','best',4],['s12','⚡','Unstoppable','12-week streak','best',12],
+ ['early','🌅','Early bird','10 workouts before 7 AM','early',10],['v10','🧱','10 tonnes','Lift 10,000 kg in total','vol',1e4],['v100','🏔️','100 tonnes','Lift 100,000 kg in total','vol',1e5],['pr10','🏆','PR hunter','Set 10 personal bests','prs',10]];
 const _bc={};
-function badgeStats(id){const ws=wList(id);const key=ws.length+':'+(ws[0]?ws[0].id:'')+':'+cList(id).length;if(_bc[id]&&_bc[id].key===key)return _bc[id].s;
+function badgeStats(id){const ws=wList(id);const key=ws.length+':'+(ws[0]?ws[0].id:'');if(_bc[id]&&_bc[id].key===key)return _bc[id].s;
  const wk={};let vol=0,early=0,prs=0;for(const w of ws){const k=weekStart(w.start);wk[k]=(wk[k]||0)+1;vol+=wStats(w).vol;if(new Date(w.start).getHours()<7)early++;try{prs+=prsFor(w).length}catch(e){}}
- const s={n:ws.length,maxWeek:Math.max(0,...Object.values(wk)),best:streakOf(id).best,early,vol,prs,chk:cList(id).length};_bc[id]={key,s};return s}
-const badgesOf=id=>{const s=badgeStats(id);return BADGES.map(b=>({id:b[0],e:b[1],t:b[2],d:b[3],on:!!b[4](s)}))};
-function statusRow(c){const st=streakOf(c.id);const bg=badgesOf(c.id);const n=bg.filter(b=>b.on).length;const vis=visitsMonth(c.id);const it=inToday(c.id);
- return `<div class="strow"><button class="stc" data-bdg><span class="e">🔥</span><b>${st.cur}</b><span>week streak</span></button><button class="stc" data-bdg><span class="e">🏅</span><b>${n}/${bg.length}</b><span>badges</span></button><button class="stc ${it?'on':''}" data-chk><span class="e">${it?'✅':'📍'}</span><b>${vis}</b><span>${it?'in today':'gym visits'}</span></button></div>`}
+ const s={n:ws.length,maxWeek:Math.max(0,...Object.values(wk)),best:streakOf(id).best,early,vol,prs};_bc[id]={key,s};return s}
+const badgesOf=id=>{const s=badgeStats(id);return BADGES.map(b=>{const v=+s[b[4]]||0;return {id:b[0],e:b[1],t:b[2],d:b[3],v,goal:b[5],on:v>=b[5],p:Math.min(1,v/b[5])}})};
+const medal=(b,sz)=>`<span class="med ${b.on?'':'off'} ${sz||''}"><i>${b.e}</i>${b.on?'':'<s>🔒</s>'}</span>`;
+const short=n=>n>=1e4?Math.round(n/1e3)+'k':Math.round(n).toLocaleString('en-IN');
+function statusRow(c){const st=streakOf(c.id);const bg=badgesOf(c.id);const on=bg.filter(b=>b.on);const nx=bg.filter(b=>!b.on).sort((a,b)=>b.p-a.p)[0];
+ return `<button class="prem" data-bdg aria-label="Streak and badges">
+  <div class="pfl"><span class="fl">🔥</span><b class="gold">${st.cur}</b><span class="pl">week streak</span></div>
+  <div class="pmid"><div class="wks">${st.w8.map(w=>`<i class="${w.on?'on':''} ${w.now?'now':''}"></i>`).join('')}</div>
+   ${nx?`<div class="nxt"><span>Next: ${esc(nx.t)}</span><em>${short(nx.v)}/${short(nx.goal)}</em></div><div class="pbar"><i style="width:${Math.round(nx.p*100)}%"></i></div>`:'<div class="nxt"><span>All badges earned 👑</span></div>'}</div>
+  <div class="pmed">${on.length?`<div class="stk">${on.slice(-3).reverse().map(b=>medal(b,'xs')).join('')}</div>`:''}<span class="pl"><b>${on.length}</b>/${bg.length} badges ›</span></div>
+ </button>`}
 function addHome(v){const c=curClient();if(!c)return;const f=v.firstElementChild;if(!f)return;f.insertAdjacentHTML('afterend',statusRow(c))}
 function badgesDialog(c){const bg=badgesOf(c.id);const st=streakOf(c.id);const n=bg.filter(b=>b.on).length;
- dialog(`<h3>Badges · ${esc(c.name)}</h3><p class="mut sm" style="margin-top:0">🔥 ${st.cur}-week streak now · best ${st.best} weeks · ${n} of ${bg.length} badges</p>
- <div class="bdg">${bg.map(b=>`<div class="${b.on?'':'off'}"><span>${b.e}</span><b>${esc(b.t)}</b><i>${b.on?'Earned':esc(b.d)}</i></div>`).join('')}</div>
- <p class="xs mut">A streak counts every week with at least one workout.</p><div class="acts"><button class="btn" data-n>Close</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close})}
+ dialog(`<div class="bhero"><div class="bh1"><span class="fl">🔥</span><div><b class="gold">${st.cur}</b><span>week streak</span></div></div><div class="bh2"><div><b>${st.best}</b><span>best streak</span></div><div><b>${n}/${bg.length}</b><span>badges</span></div></div>
+  <div class="wks big">${st.w8.map(w=>`<i class="${w.on?'on':''} ${w.now?'now':''}"></i>`).join('')}</div><p>Last 8 weeks · train at least once a week to keep your streak</p></div>
+ <h3 style="margin:14px 0 8px">Badges · ${esc(c.name)}</h3>
+ <div class="bdg">${bg.map(b=>`<div class="${b.on?'':'off'}">${medal(b)}<b>${esc(b.t)}</b><i>${b.on?'Earned':esc(b.d)}</i>${b.on?'':`<div class="pbar sm"><i style="width:${Math.round(b.p*100)}%"></i></div>`}</div>`).join('')}</div>
+ <div class="acts"><button class="btn" data-n>Close</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;d.querySelector('.dlg').classList.add('pdlg')})}
 function badgeCard(c){const bg=badgesOf(c.id);const on=bg.filter(b=>b.on);
- return `<div class="card"><div class="row"><h3 class="sp">Badges</h3><button class="sbtn" data-bdg>${on.length}/${bg.length} ›</button></div><div class="bdrow">${on.length?on.map(b=>`<span title="${esc(b.t)}">${b.e}</span>`).join(''):'<span class="mut sm" style="font-size:13px">Finish your first workout to earn a badge.</span>'}</div></div>`}
-
-/* gym check-in */
-function ckFromHash(){const m=location.hash.match(/^#checkin-([a-f0-9]+)/i);if(!m)return false;ls.set('eft:ck',m[1]);history.replaceState(null,'',location.pathname+location.search+'#home');return true}
-async function doCheckin(){const k=ls.get('eft:ck',null);if(!k||!sb||!authUser)return;localStorage.removeItem('eft:ck');
- try{const {data,error}=await sb.rpc('check_in',{key:k});if(error)throw error;
-  if(data==='ok'||data==='already'){const today=isoD(Date.now());if(!inToday(authUser.id))S.chk.push({user_id:authUser.id,day:today,at:new Date().toISOString()});ls.set(v47k(),{body:S.body,chk:S.chk});render();const vm=visitsMonth(authUser.id);
-   dialog(`<div style="font-size:46px">✅</div><h3>${data==='ok'?'Checked in!':'You already checked in today'}</h3><p class="mut">${esc((me&&me.name)||'')} · ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}<br>${vm} gym visit${vm>1?'s':''} this month. Have a great workout!</p><div class="acts"><button class="btn gh" data-n>Close</button><button class="btn" data-y>Start workout</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;d.querySelector('[data-y]').onclick=()=>{close();location.hash='#workout'}})}
-  else toast(data==='bad'?'This QR code is old. Ask the coach for the new one.':'Please sign in first')}
- catch(e){toast(navigator.onLine?'Check-in failed: '+(e.message||e):'You are offline. Connect to check in.')}}
-function chkInfo(){dialog(`<div style="font-size:40px">📍</div><h3>Check in at the gym</h3><p class="mut">When you reach the gym, open your phone camera and scan the QR code at the entrance. Your visit is saved here.</p><div class="acts"><button class="btn" data-n>OK</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close})}
-function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='qr.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function qrDialog(){let k;try{await loadQR();const {data,error}=await sb.from('checkin_key').select('k').eq('id',1).single();if(error)throw error;k=data.k}catch(e){toast(navigator.onLine?'Could not load the QR code':'You are offline. Connect to see the QR.');return}
- const mk=k=>{const q=qrcode(0,'M');q.addData(appLink().split('#')[0]+'#checkin-'+k);q.make();return q};let q=mk(k);
- const svg=()=>q.createSvgTag({cellSize:6,margin:2,scalable:true});
- dialog(`<h3>Gym check-in QR</h3><p class="mut sm" style="margin-top:0">Download it, print it and stick it at the gym entrance. Members scan it with their phone camera to check in.</p><div class="qrbox" id="qrb">${svg()}</div>
- <div class="acts"><button class="btn gh" id="qrNew">New code</button><button class="btn gh" data-n>Close</button><button class="btn" id="qrDl">⬇️ Download</button></div>`,(d,close)=>{
-  d.querySelector('[data-n]').onclick=close;
-  d.querySelector('#qrDl').onclick=()=>{const n=q.getModuleCount(),cs=18,m=4,W=(n+m*2)*cs,top=130;const cv=document.createElement('canvas');cv.width=W;cv.height=W+top+110;const x=cv.getContext('2d');
-   x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#0f2236';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))x.fillRect((cc+m)*cs,(r+m)*cs+top,cs,cs);
-   x.textAlign='center';x.font='800 54px Inter, Arial, sans-serif';x.fillText('ELITE FITNESS',W/2,82);x.fillStyle='#e3261b';x.font='700 38px Inter, Arial, sans-serif';x.fillText('Scan to check in',W/2,W+top+50);x.fillStyle='#6e7781';x.font='500 26px Inter, Arial, sans-serif';x.fillText('Open your phone camera and point it here',W/2,W+top+92);
-   const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='elite-fitness-checkin-qr.png';document.body.appendChild(a);a.click();a.remove()};
-  d.querySelector('#qrNew').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Old QR stops. Tap again';return}
-   const nk=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(16).padStart(2,'0')).join('');const {error}=await sb.from('checkin_key').update({k:nk}).eq('id',1);if(error){toast('Could not change: '+error.message);return}
-   q=mk(nk);d.querySelector('#qrb').innerHTML=svg();b.textContent='New code';delete b.dataset.sure;toast('New QR ready. Download and print it again.')}})}
-function attendCard(){const today=isoD(Date.now());const t=(S.chk||[]).filter(x=>x.day===today).sort((a,b)=>a.at<b.at?-1:1);const mon=(S.chk||[]).filter(x=>String(x.day).startsWith(monthKey())).length;
- return `<div class="card"><div class="row"><h3 class="sp">Attendance</h3><button class="sbtn" id="qrB">📷 Gym QR</button></div><div class="xs mut" style="margin:2px 0 8px">Today ${t.length} · this month ${mon} visits</div>${t.length?`<div class="chkl">${t.map(x=>{const c=S.clients[x.user_id];return `<span>${esc(c?c.name:'Member')} <i>${new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</i></span>`}).join('')}</div>`:'<p class="mut sm" style="margin:0">No check-ins yet today. Put the QR at the entrance so members can scan it.</p>'}</div>`}
+ return `<div class="card"><div class="row"><h3 class="sp">Badges</h3><button class="sbtn" data-bdg>${on.length}/${bg.length} ›</button></div><div class="bdrow" data-bdg role="button" tabindex="0">${on.length?on.map(b=>medal(b,'sm')).join(''):bg.slice(0,4).map(b=>medal(b,'sm')).join('')+'<span class="mut sm" style="font-size:12.5px;align-self:center">Finish workouts to earn badges</span>'}</div></div>`}
+function newBadge(list){const b=list[0];dialog(`<div class="nbw"><div class="rays"></div>${medal(b,'lg')}</div><div class="kick2">New badge unlocked</div><h3 style="margin:4px 0 2px;text-align:center">${esc(b.t)}</h3><p class="mut" style="text-align:center;margin:0">${esc(b.d)}${list.length>1?` · +${list.length-1} more`:''}</p><div class="acts" style="justify-content:center"><button class="btn" data-n>Awesome!</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;d.querySelector('.dlg').classList.add('pdlg')})}
 
 /* WhatsApp receipt + renewal reminder */
 function waTo(ph,t){window.open('https://wa.me/'+String(ph||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t),'_blank')}
