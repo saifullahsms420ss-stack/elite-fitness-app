@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Elite Fitness Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f4f6,#0b1116);--card:light-dark(#ffffff,#141c23);--card2:light-dark(#eef0f3,#1b252e);
@@ -437,6 +437,17 @@ header.top::after{display:none!important}
 }
 @media(min-width:1300px){#view{max-width:none}}
 @media(min-width:960px){body.noauth #app,body:has(#tabs[style*="none"]) #app{padding:0 20px 40px!important;max-width:540px!important}body.noauth header.top img,body.noauth header.top .brand{visibility:visible}}
+
+/* v3 type refresh (matches website): Inter Tight, sentence case, pill buttons */
+h1,h2,h3,.brand b,.big,.stats b,.excard h3{font-family:"Inter Tight",Inter,sans-serif!important}
+h1,h2,h3{text-transform:none!important;letter-spacing:-.025em!important;font-weight:750}
+h2{font-size:21px}h3{font-size:17px}
+.big,.stats b{letter-spacing:-.03em!important;font-weight:800}
+.brand b{letter-spacing:.03em!important;font-weight:800}
+.btn{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;border-radius:999px!important;font-size:13.5px!important}
+.sbtn,.chip,.seg button{letter-spacing:0}
+nav.tabs::after{font:800 15px/1 "Inter Tight",sans-serif!important;letter-spacing:.04em!important}
+.excard h3{letter-spacing:-.02em!important}
 </style>
 </head>
 <body>
