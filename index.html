@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="app/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ExerciseGym","name":"Elite Fitness","url":"https://theelitefit.in/","image":"https://theelitefit.in/logo.png","telephone":"+919951257509","address":{"@type":"PostalAddress","streetAddress":"TMR Mall, 1st Floor, beside CINEHUB","addressLocality":"Modamidipalle","addressRegion":"Andhra Pradesh","postalCode":"516360","addressCountry":"IN"},"openingHours":"Mo-Su 05:00-21:00","sameAs":["https://instagram.com/theelitefit.in"]}</script>
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--ink:#0f1c24;--mut:#6e7781;--line:rgba(15,34,54,.08);--navy:#1f3b57;--navy2:#0f2236;--sky:#3b7fc4;--gold:#b8862e;--red:#e3261b;
@@ -240,8 +240,7 @@ html[lang=te] .kick{letter-spacing:.02em}
 <body>
 <nav id="nav"><div class="wrap">
   <a class="brand" href="#top"><img src="mark.png" alt=""><b>ELITE FITNESS</b></a>
-  <div class="links"><a href="#services">Services</a><a href="#results">Results</a><a href="#story">App</a><a href="#coach">Coach</a><a href="#stories" id="lnSt" hidden>Stories</a><a href="#plans">Membership</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-  <button class="lang" id="lang" aria-label="Change language">తెలుగు</button>
+  <div class="links"><a href="#services">Services</a><a href="#results">Results</a><a href="#story">App</a><a href="#coach">Coach</a><a href="#stories" id="lnSt" hidden>Stories</a><a href="#plans">Membership</a><a href="#contact">Contact</a></div>
   <a class="btn sm" href="app/">Member login</a>
 </div></nav>
 
@@ -363,11 +362,6 @@ html[lang=te] .kick{letter-spacing:.02em}
   </div>
 </div></section>
 
-<section id="faq" style="padding-top:30px"><div class="wrap">
-  <div class="center"><div class="kick rv">FAQ</div><h2 class="rv d1">Questions people ask</h2></div>
-  <div class="faq rv" id="faqBox"></div>
-</div></section>
-
 <section id="contact" style="padding-top:30px"><div class="wrap">
   <div class="kick rv">Visit us</div>
   <h2 class="rv d1">Find Elite Fitness</h2>
@@ -397,7 +391,7 @@ const G0={name:'Elite Fitness',phone:'9951257509',whatsapp:'9951257509',email:'i
  address:'TMR Mall, 1st Floor,\nbeside CINEHUB,\nModamidipalle,\nAndhra Pradesh 516360',map_url:'https://maps.app.goo.gl/abCnK2EUpQHvZvDXA',timings:'Mon-Sun 5 AM - 9 PM',
  prices:{monthly:1000,quarterly:3000,half_yearly:6000,annual:12000}};
 const $=s=>document.querySelector(s);
-const LANG=localStorage.getItem('eft:lang')==='te'?'te':'en';
+const LANG='en';localStorage.removeItem('eft:lang');
 const TE={"Services":"సేవలు","Results":"ఫలితాలు","App":"యాప్","Coach":"కోచ్","Stories":"కథలు","Membership":"మెంబర్‌షిప్","FAQ":"ప్రశ్నలు","Contact":"సంప్రదించండి","Member login":"మెంబర్ లాగిన్","Member login →":"మెంబర్ లాగిన్ →",
 "Your own workout plan and diet plan from your coach, and every set tracked in the Elite Fitness app. In Modamidipalle.":"మీ కోచ్ నుండి మీకోసమే వర్కౌట్ ప్లాన్, డైట్ ప్లాన్. ప్రతి సెట్ Elite Fitness యాప్‌లో ట్రాక్ అవుతుంది. Modamidipalle లో.",
 "Book a free trial":"ఉచిత ట్రయల్ బుక్ చేయండి","Free trial":"ఉచిత ట్రయల్",
@@ -426,8 +420,6 @@ const T=s=>LANG==='te'&&TE[s]||s;
 if(LANG==='te'){document.documentElement.lang='te';const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
   ns.forEach(n=>{const k=n.nodeValue.trim();if(k&&TE[k])n.nodeValue=n.nodeValue.replace(k,TE[k])});
   document.querySelectorAll('.nums b[data-s=" days"]').forEach(b=>b.dataset.s='');}
-document.getElementById('lang').textContent=LANG==='te'?'English':'తెలుగు';
-document.getElementById('lang').onclick=()=>{localStorage.setItem('eft:lang',LANG==='te'?'en':'te');location.reload()};
 const FAQ=[["Do I need gym experience?","No. The coach starts you with simple exercises and teaches the right form.","జిమ్ అనుభవం అవసరమా?","అవసరం లేదు. కోచ్ సులభమైన ఎక్సర్‌సైజ్‌లతో మొదలుపెట్టి సరైన ఫార్మ్ నేర్పిస్తారు."],
  ["What are the gym timings?","We are open {T}.","జిమ్ టైమింగ్స్ ఏమిటి?","మేము {T} తెరిచి ఉంటాం."],
  ["How does the free trial work?","You get 6 days free. Message us on WhatsApp to book. No payment needed.","ఉచిత ట్రయల్ ఎలా పనిచేస్తుంది?","6 రోజులు ఉచితం. బుక్ చేయడానికి WhatsApp లో మెసేజ్ చేయండి. ఎలాంటి పేమెంట్ అవసరం లేదు."],
@@ -446,7 +438,7 @@ const url=(u,base)=>!u?null:/^https?:/i.test(u)?u:base+String(u).replace(/^@/,''
 function render(g){
   $('#yr').textContent=new Date().getFullYear();
   if(g.timings){const on=openNow(g.timings);const pl=$('#hTime').parentNode;pl.classList.toggle('cl',!!on&&!on.open);
-    $('#hTime').textContent=on?(on.open?(LANG==='te'?'ఇప్పుడు ఓపెన్ · రాత్రి '+on.c+' వరకు':'Open now · until '+on.c):(LANG==='te'?'ఇప్పుడు క్లోజ్ · ఉదయం '+on.o+' కి ఓపెన్':'Closed now · opens '+on.o)):'Open '+g.timings;$('#cTime').textContent=g.timings;renderFaq(g.timings)}
+    $('#hTime').textContent=on?(on.open?(LANG==='te'?'ఇప్పుడు ఓపెన్ · రాత్రి '+on.c+' వరకు':'Open now · until '+on.c):(LANG==='te'?'ఇప్పుడు క్లోజ్ · ఉదయం '+on.o+' కి ఓపెన్':'Closed now · opens '+on.o)):'Open '+g.timings;$('#cTime').textContent=g.timings}
   $('#cAddr').textContent=(g.address||'').split('\n').map(s=>s.trim().replace(/,$/,'')).filter(Boolean).join(', ');
   if(g.phone){$('#cPhone').textContent='+91 '+String(g.phone).replace(/\D/g,'').slice(-10).replace(/(\d{5})(\d{5})/,'$1 $2');$('#cPhone').href='tel:+'+digits(g.phone)}
   const wa=g.whatsapp||g.phone;
