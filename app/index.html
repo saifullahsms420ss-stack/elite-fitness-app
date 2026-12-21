@@ -533,10 +533,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 @media(min-width:960px){.cbar{bottom:16px}}
 .ocard .ono{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:.02em}.ocard.pend{border-color:#e8c27a}
 .ost{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.ost.pend{background:rgba(232,194,122,.2);color:#7a5418}.ost.done{background:rgba(34,197,94,.12);color:#15803d}.ost.canc{background:rgba(110,119,129,.12);color:var(--mut)}
-.olines{margin-top:8px;display:grid;gap:4px}.olines>div{display:flex;gap:8px;font-size:13.5px}.olines.big>div{font-size:15px;padding:4px 0}.oq{font-weight:800;color:#3b7fc4;min-width:26px}.olines span{letter-spacing:0;font-family:Inter,system-ui,sans-serif;font-weight:500}.olines .oq{font-weight:800}
+.olines{margin-top:8px;display:grid;gap:4px}.olines>div{display:flex;gap:8px;font-size:13.5px}.olines.big>div{font-size:15px;padding:4px 0}.oq{font-weight:800;color:#3b7fc4;min-width:26px}.olines span{color:inherit;letter-spacing:0;font-family:Inter,system-ui,sans-serif;font-weight:500}.olines .oq{font-weight:800}
 .onote{margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--card2,#f1f4f8)}
 .otot{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .oacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.oacts:empty{display:none}
+.sseg button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.rzone{margin-top:10px;color:#fff;border:0!important;background:linear-gradient(135deg,#0e4a6b,#1f6f9c 55%,#5bb6d9)}.rzone .xs{color:rgba(255,255,255,.85)}
+.paych{display:grid;gap:6px;margin-top:10px}.paych label{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;cursor:pointer}.paych label:has(input:checked){border-color:#3b7fc4;background:rgba(59,127,196,.07)}.paych input{width:auto;margin:0}
+.onote.slot{background:rgba(59,127,196,.1);font-weight:600}
 .mlist{display:grid;gap:4px;max-height:55vh;overflow:auto}.mrow{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;border:1px solid var(--line);cursor:pointer}.mrow.off{opacity:.5}.mrow>span{font-size:22px}
 /* links + compact push v46 */
 .pushc.mini{padding:8px 10px 8px 12px!important;gap:10px;margin:8px 0}
@@ -1400,20 +1404,21 @@ const shopKey=()=>ck()+':shop';
 async function loadShop(){if(!sb)return;try{const [m,o]=await Promise.all([fetchAll('menu_items'),fetchAll('orders')]);S.menu=m||[];S.orders=(o||[]).sort((a,b)=>b.no-a.no);ls.set(shopKey(),{menu:S.menu,orders:S.orders});renderWho()}catch(e){}}
 const pendingN=()=>(S.orders||[]).filter(o=>o.status==='pending').length;
 
-function cartInfo(){const c=cart();const items=Object.entries(c).map(([id,q])=>{const m=S.menu.find(x=>x.id===id);return m&&m.active&&q>0?{id,n:m.name,p:+m.price,q}:null}).filter(Boolean);return {items,n:items.reduce((t,i)=>t+i.q,0),total:items.reduce((t,i)=>t+i.q*i.p,0)}}
+function cartInfo(){const c=cart();const items=Object.entries(c).map(([id,q])=>{const m=S.menu.find(x=>x.id===id);return m&&m.active&&q>0?{id,n:m.name,p:+m.price,q,c:m.cat}:null}).filter(Boolean);return {items,n:items.reduce((t,i)=>t+i.q,0),total:items.reduce((t,i)=>t+i.q*i.p,0)}}
 function itemCard(m){const q=cart()[m.id]||0;return `<div class="mitem ${q?'in':''}"><span class="mem">${esc(m.emoji||'🛒')}</span><div class="sp"><b>${esc(m.name)}</b>${m.info?`<div class="xs mut">${esc(m.info)}</div>`:''}<div class="mpr">${rs(m.price)}</div></div>
- ${q?`<div class="qty"><button data-dec="${m.id}" aria-label="Less">−</button><b>${q}</b><button data-inc="${m.id}" aria-label="More">+</button></div>`:`<button class="sbtn ok add" data-inc="${m.id}">+ Add</button>`}</div>`}
+ ${q?`<div class="qty"><button data-dec="${m.id}" aria-label="Less">−</button><b>${q}</b><button data-inc="${m.id}" aria-label="More">+</button></div>`:`<button class="sbtn ok add" data-inc="${m.id}">${m.cat==='recovery'?'+ Book':'+ Add'}</button>`}</div>`}
 function orderCard(o,forCoach){const c=S.clients[o.user_id]||{};const st={pending:['⏳ Pending','pend'],done:['✅ Done','done'],cancelled:['✕ Cancelled','canc']}[o.status]||[o.status,''];
  return `<div class="card ocard ${st[1]}"><div class="row"><div class="sp"><b class="ono">${ordNo(o)}</b>${forCoach?` · <b>${esc(c.name||'Member')}</b>`:''}<div class="xs mut">${esc(new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}${forCoach&&c.phone?' · <a href="tel:'+esc(c.phone)+'" class="lnk">📞 '+esc(fmtPhone(c.phone))+'</a>':''}</div></div><span class="ost ${st[1]}">${st[0]}</span></div>
  <div class="olines">${(o.items||[]).map(i=>`<div><span class="oq">${i.q}×</span><span class="sp">${esc(i.n)}</span><span>${rs(i.p*i.q)}</span></div>`).join('')}</div>
- ${o.note?`<div class="xs onote">📝 ${esc(o.note)}</div>`:''}
- <div class="row otot"><span class="sp mut sm">Total · pay at counter</span><b>${rs(o.total)}</b></div>
+ ${o.slot?`<div class="xs onote slot">🗓 ${esc(new Date(o.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</div>`:''}${o.note?`<div class="xs onote">📝 ${esc(o.note)}</div>`:''}
+ <div class="row otot"><span class="sp mut sm">Total · ${o.pay==='upi'?'📲 UPI'+(forCoach&&o.status==='pending'?' (check your UPI app)':''):'pay at counter'}</span><b>${rs(o.total)}</b></div>
  <div class="oacts">${forCoach?(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel</button><button class="btn ok" data-odone="${o.id}">✓ Mark done & send invoice</button>`:o.status==='done'?`<button class="sbtn" data-oinv="${o.id}">📄 Invoice / send again</button>`:''):(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel order</button>`:o.invoice_url?`<a class="sbtn" href="${esc(o.invoice_url)}" target="_blank" rel="noopener">📄 Invoice</a>`:'')}</div></div>`}
 
 function viewShop(v){if(coach)return viewOrders(v);const mine=(S.orders||[]).filter(o=>o.user_id===me.id);
  const draw=()=>{const ci=cartInfo();const list=shopSeg==='mine'?null:menuOn(shopSeg);
-  v.innerHTML=`<h2 style="margin:14px 0 4px">Food & supplements</h2><p class="mut sm" style="margin:0 0 8px">Order here and collect it at the gym counter. Pay at the counter.</p>
-  <div class="seg"><button data-sg="food" class="${shopSeg==='food'?'on':''}">🍚 Food & drinks</button><button data-sg="supp" class="${shopSeg==='supp'?'on':''}">💊 Supplements</button><button data-sg="mine" class="${shopSeg==='mine'?'on':''}">My orders${mine.length?' ('+mine.length+')':''}</button></div>
+  v.innerHTML=`<h2 style="margin:14px 0 4px">Shop</h2><p class="mut sm" style="margin:0 0 8px">Food, supplements and recovery sessions. Pay at the counter or by UPI.</p>
+  <div class="seg sseg"><button data-sg="food" class="${shopSeg==='food'?'on':''}">Food</button><button data-sg="supp" class="${shopSeg==='supp'?'on':''}">Supplements</button><button data-sg="recovery" class="${shopSeg==='recovery'?'on':''}">Recovery</button><button data-sg="mine" class="${shopSeg==='mine'?'on':''}">Orders${mine.length?' ('+mine.length+')':''}</button></div>
+  ${shopSeg==='recovery'?'<div class="card rzone"><b>🧊 Recovery zone</b><p class="xs" style="margin:4px 0 0">Recover faster after hard training. Book a session, pick your time, and the coach confirms it.</p></div>':''}
   ${list?(list.length?`<div class="mgrid">${list.map(itemCard).join('')}</div>`:'<div class="card empty">Nothing here yet. The coach adds items soon.</div>'):(mine.length?mine.map(o=>orderCard(o,false)).join(''):'<div class="card empty">No orders yet. Pick something from Food & drinks or Supplements.</div>')}
   ${ci.n?`<div class="cbar"><div class="sp"><b>🛒 ${ci.n} item${ci.n>1?'s':''}</b><span>${rs(ci.total)}</span></div><button class="btn" id="cgo">Review order</button></div>`:''}`;
   v.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{shopSeg=b.dataset.sg;draw()});
@@ -1424,15 +1429,19 @@ function viewShop(v){if(coach)return viewOrders(v);const mine=(S.orders||[]).fil
 function reviewOrder(){const ci=cartInfo();if(!ci.n)return;
  dialog(`<h3>Your order</h3><div class="olines big">${ci.items.map(i=>`<div><span class="oq">${i.q}×</span><span class="sp">${esc(i.n)}</span><span>${rs(i.p*i.q)}</span></div>`).join('')}</div>
  <div class="row otot"><span class="sp"><b>Total</b></span><b style="font-size:20px">${rs(ci.total)}</b></div>
+ ${ci.items.some(i=>i.c==='recovery')?`<label class="sm mut">Preferred date & time for your recovery session<input type="datetime-local" id="oslot" min="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"></label>`:''}
  <label class="sm mut">Note for the counter (optional)<input id="onote" maxlength="140" placeholder="e.g. less sugar, chocolate flavour, after workout"></label>
- <p class="xs mut" style="margin:8px 0 0">💵 Pay at the gym counter when you collect your order. You get a PDF invoice on WhatsApp.</p>
+ <div class="paych"><label><input type="radio" name="opay" value="counter" checked> 💵 Pay at the counter</label>${S.gym&&S.gym.upi?'<label><input type="radio" name="opay" value="upi"> 📲 Pay now with UPI</label>':''}</div>
+ <p class="xs mut" style="margin:6px 0 0">You get a PDF invoice on WhatsApp once the order is done.</p>
  <div class="acts"><button class="btn gh" data-n>Back</button><button class="btn ok" data-y>Place order</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;
   d.querySelector('[data-y]').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Placing…';
-   const row={user_id:me.id,items:ci.items,total:ci.total,note:d.querySelector('#onote').value.trim()||null};
+   const sl=d.querySelector('#oslot');if(sl&&!sl.value){b.disabled=false;b.textContent='Place order';toast('Pick a date and time for your session');sl.focus();return}
+   const pay=(d.querySelector('input[name=opay]:checked')||{}).value||'counter';
+   const row={user_id:me.id,items:ci.items.map(({c,...x})=>x),total:ci.total,note:d.querySelector('#onote').value.trim()||null,pay,slot:sl&&sl.value?new Date(sl.value).toISOString():null};
    const {data,error}=await sb.from('orders').insert(row).select().single();
    if(error){b.disabled=false;b.textContent='Place order';toast(navigator.onLine?'Could not place: '+error.message:'You are offline. Connect to order.');return}
    S.orders.unshift(data);setCart({});ls.set(shopKey(),{menu:S.menu,orders:S.orders});close();shopSeg='mine';render();
-   dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">The counter has your order. Collect it and pay ${rs(data.total)} at the gym. You get a notification when it's ready.</p><div class="acts"><button class="btn" data-n>OK</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2})}})}
+   const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Tap below to pay '+rs(data.total)+' by UPI.':'Pay '+rs(data.total)+' at the gym counter.'} You get a notification when it's ready.</p>${upiP?`<a class="btn upi big" href="${esc(upiLink({a:data.total,n:ordNo(data)}))}">Pay ${rs(data.total)} now</a>`:''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Done':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2})}})}
 async function cancelOrder(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
  const {error}=await sb.from('orders').update({status:'cancelled'}).eq('id',id);if(error){toast('Could not cancel: '+error.message);return}const o=S.orders.find(x=>x.id===id);if(o)o.status='cancelled';ls.set(shopKey(),{menu:S.menu,orders:S.orders});render();toast('Order cancelled')}
 
@@ -1454,14 +1463,14 @@ function viewOrders(v){const all=S.orders||[];const today=isoD(Date.now());
   o.status='done';o.done_at=at;ls.set(shopKey(),{menu:S.menu,orders:S.orders});render();orderInvoiceDialog(o)});
  v.querySelectorAll('[data-oinv]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id===b.dataset.oinv);if(o)orderInvoiceDialog(o)})}
 
-function menuDialog(){const row=m=>`<div class="mrow ${m.active?'':'off'}" data-mid="${m.id}"><span>${esc(m.emoji||'🛒')}</span><div class="sp"><b>${esc(m.name)}</b><div class="xs mut">${m.cat==='supp'?'Supplement':'Food & drinks'}${m.active?'':' · hidden'}</div></div><b>${rs(m.price)}</b></div>`;
+function menuDialog(){const row=m=>`<div class="mrow ${m.active?'':'off'}" data-mid="${m.id}"><span>${esc(m.emoji||'🛒')}</span><div class="sp"><b>${esc(m.name)}</b><div class="xs mut">${{supp:'Supplement',recovery:'Recovery zone'}[m.cat]||'Food & drinks'}${m.active?'':' · hidden'}</div></div><b>${rs(m.price)}</b></div>`;
  const all=(S.menu||[]).slice().sort((a,b)=>a.cat.localeCompare(b.cat)||(a.sort||0)-(b.sort||0));
  dialog(`<h3>Menu & prices</h3><p class="mut sm" style="margin-top:0">Tap an item to change its name or price, or to hide it.</p><div class="mlist">${all.map(row).join('')}</div><div class="acts"><button class="btn gh" data-n>Close</button><button class="btn" data-add>+ Add item</button></div>`,(d,close)=>{
   d.querySelector('[data-n]').onclick=close;d.querySelector('[data-add]').onclick=()=>itemDialog(null);
   d.querySelectorAll('[data-mid]').forEach(r=>r.onclick=()=>itemDialog(S.menu.find(m=>m.id===r.dataset.mid)))})}
 function itemDialog(m){const x=m||{cat:'food',name:'',price:'',info:'',emoji:'🍽️',active:true};
  dialog(`<h3>${m?'Edit item':'New item'}</h3><div style="display:grid;gap:8px">
- <label class="sm mut">Section<select id="ic"><option value="food"${x.cat==='food'?' selected':''}>Food & drinks</option><option value="supp"${x.cat==='supp'?' selected':''}>Supplements</option></select></label>
+ <label class="sm mut">Section<select id="ic"><option value="food"${x.cat==='food'?' selected':''}>Food & drinks</option><option value="supp"${x.cat==='supp'?' selected':''}>Supplements</option><option value="recovery"${x.cat==='recovery'?' selected':''}>Recovery zone</option></select></label>
  <div style="display:grid;grid-template-columns:70px 1fr;gap:8px"><label class="sm mut">Icon<input id="ie" value="${esc(x.emoji||'')}" maxlength="4"></label><label class="sm mut">Name<input id="in" value="${esc(x.name)}" maxlength="60"></label></div>
  <label class="sm mut">Short detail<input id="ii" value="${esc(x.info||'')}" maxlength="80" placeholder="e.g. 20 g protein"></label>
  <label class="sm mut">Price (₹)<input id="ip" type="number" inputmode="numeric" min="0" value="${esc(x.price)}"></label>
@@ -1506,12 +1515,12 @@ function invoiceDialog(o){dialog(`<div style="font-size:30px">🧾</div><h3>${es
   if(sh)sh.onclick=async()=>{if(!blob)return;const f=new File([blob],fname,{type:'application/pdf'});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname,text:o.text});else toast('Sharing files is not supported here')}catch(e){}};
   o.make().then(r=>{blob=r.blob;url=r.url;st.textContent='✓ PDF invoice ready. WhatsApp sends the message with the invoice link.';wa.disabled=false;dl.disabled=false;if(sh)sh.disabled=false})
    .catch(e=>{st.textContent='⚠️ Could not make the PDF ('+(e.message||e)+'). You can still send the text.';wa.disabled=false})})}
-function orderText(o){const c=S.clients[o.user_id]||{};const g=S.gym||{};return `*${g.name||'Elite Fitness'} · Invoice ${ordNo(o)}*\nName: ${c.name||''}\n${(o.items||[]).map(i=>`${i.q} × ${i.n} = ${rs(i.p*i.q)}`).join('\n')}\nTotal: ${rs(o.total)} (paid at counter)\n\nThank you! Train like elite 💪`}
+function orderText(o){const c=S.clients[o.user_id]||{};const g=S.gym||{};return `*${g.name||'Elite Fitness'} · Invoice ${ordNo(o)}*\nName: ${c.name||''}\n${(o.items||[]).map(i=>`${i.q} × ${i.n} = ${rs(i.p*i.q)}`).join('\n')}\nTotal: ${rs(o.total)} (${o.pay==='upi'?'paid by UPI':'paid at counter'})\n\nThank you! Train like elite 💪`}
 const _ivb={};
 function orderInvoiceDialog(o){const c=S.clients[o.user_id]||{};
  invoiceDialog({heading:`Order ${ordNo(o)} done. Send the invoice to ${c.name||'member'}?`,phone:c.phone,text:orderText(o),fname:'Invoice-'+ordNo(o),
   make:async()=>{if(o.invoice_url&&_ivb[o.id])return {blob:_ivb[o.id],url:o.invoice_url};
-   const blob=await makeInvoice({title:'INVOICE',no:ordNo(o),date:fmtD(isoD(o.done_at?new Date(o.done_at).getTime():Date.now())),member:c,rows:(o.items||[]).map(i=>[i.n,i.q,i.p,i.p*i.q]),total:o.total,extra:['Payment: at counter'+(o.note?' · Note: '+o.note:'')]});
+   const blob=await makeInvoice({title:'INVOICE',no:ordNo(o),date:fmtD(isoD(o.done_at?new Date(o.done_at).getTime():Date.now())),member:c,rows:(o.items||[]).map(i=>[i.n,i.q,i.p,i.p*i.q]),total:o.total,extra:['Payment: '+(o.pay==='upi'?'UPI':'at counter')+(o.slot?' · Session: '+new Date(o.slot).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'')+(o.note?' · Note: '+o.note:'')]});
    const url=o.invoice_url||await upInvoice(blob,'order-'+o.no);if(!o.invoice_url){await sb.from('orders').update({invoice_url:url}).eq('id',o.id);o.invoice_url=url}_ivb[o.id]=blob;return {blob,url}}})}
 function subInvoiceMake(cid){return async()=>{const c=S.clients[cid]||{},s=S.subs[cid]||{};const P=PLANS[s.plan]||['Plan'];const no='EF-'+String(s.start_date||'').replace(/-/g,'')+'-'+String(cid).replace(/\W/g,'').slice(-4).toUpperCase();const amt=+s.amount||0;
  const blob=await makeInvoice({title:'RECEIPT',no,date:fmtD(s.start_date||isoD(Date.now())),member:c,rows:[[`${P[0]} gym membership\n${fmtD(s.start_date)}${s.plan==='lifetime'?' (lifetime)':' to '+fmtD(s.end_date)}`,1,amt,amt]],total:amt,extra:['Payment: '+(s.payment_mode==='upi'?'UPI / online':s.payment_mode==='trial'?'Free trial':'Cash')]});
