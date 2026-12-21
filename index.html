@@ -112,6 +112,30 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
 .fade.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.fade{opacity:1;transform:none}.btn{transition:none}}
 @media(max-width:560px){.facts{gap:16px}.facts div b{font-size:24px}.facts div span{font-size:10.5px}.band img{display:none}}
+/* services */
+.svc .ic{background:linear-gradient(135deg,#eef3f9,#e3ecf7)}
+/* slider */
+.slider{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 2px 18px;scrollbar-width:none}
+.slider::-webkit-scrollbar{display:none}
+.slide{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+@media(max-width:860px){.slide{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:560px){.slide{flex-basis:86%}}
+.slide .ph{aspect-ratio:4/5;background:#e9eef5 center/cover no-repeat;position:relative}
+.slide .bd{padding:16px 18px 18px}
+.slide .k{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#fff3dc;color:#8a5a00}
+.slide .ph .k{position:absolute;left:12px;top:12px}
+.slide h3{font-size:22px;color:var(--navy2);margin:8px 0 4px}
+.slide p{margin:0;color:var(--mut);font-size:15px;white-space:pre-line}
+.slide.q{background:var(--grad);color:#fff;border:0;justify-content:center;padding:26px}
+.slide.q .qt{font-size:56px;line-height:.6;font-family:Georgia,serif;opacity:.5}
+.slide.q p{color:rgba(255,255,255,.9);font-size:17px;margin:10px 0 14px}
+.slide.q h3{color:#fff}
+.arrows{display:flex;gap:8px;margin-bottom:12px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;color:var(--navy);cursor:pointer;box-shadow:var(--sh)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots button{width:8px;height:8px;border-radius:99px;border:0;background:#c9d3df;padding:0;cursor:pointer;transition:width .3s}
+.dots button.on{width:22px;background:var(--navy)}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.grid .card{padding:14px}.grid .card h3{font-size:18px}.grid .card p{font-size:13px}.grid .card .ic{width:36px;height:36px;font-size:18px}}
 .mbar{display:none}
 @media(max-width:560px){.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;gap:8px}.mbar .btn{flex:1}body{padding-bottom:70px}}
 </style>
@@ -119,8 +143,8 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="mark.png" alt=""><div><b>ELITE FITNESS</b><small>TRAIN LIKE ELITE</small></div></a>
-  <div class="links"><a href="#why">Why us</a><a href="#app">App</a><a href="#plans">Membership</a><a href="#contact">Contact</a></div>
-  <a class="btn sm" href="app/">Open app</a>
+  <div class="links"><a href="#services">Services</a><a href="#stories" id="lnSt" hidden>Results</a><a href="#app">App</a><a href="#plans">Membership</a><a href="#contact">Contact</a></div>
+  <a class="btn sm" href="app/">Member login</a>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
@@ -143,6 +167,20 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
     <div class="phone b"><img src="img/app-diet.jpg" alt=""></div>
   </div>
 </div></header>
+
+<section id="services"><div class="wrap">
+  <div class="kick">What we offer</div>
+  <h2>Our services</h2>
+  <p class="sub">Training and nutrition support for every goal, guided by your coach.</p>
+  <div class="grid" id="svcBox"></div>
+</div></section>
+
+<section id="stories" hidden><div class="wrap">
+  <div class="kick">Results & achievements</div>
+  <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><h2 style="flex:1">Real members, real results</h2><div class="arrows"><button id="sPrev" aria-label="Previous">‹</button><button id="sNext" aria-label="Next">›</button></div></div>
+  <div class="slider" id="slider"></div>
+  <div class="dots" id="dots"></div>
+</div></section>
 
 <section id="why"><div class="wrap">
   <div class="kick">Why Elite Fitness</div>
@@ -212,7 +250,7 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
   <a href="app/" style="font-weight:700;color:var(--navy)">Open app →</a>
 </div></footer>
 
-<div class="mbar"><a class="btn wa" id="waBar" href="#contact">WhatsApp</a><a class="btn" href="app/">Open app</a></div>
+<div class="mbar"><a class="btn wa" id="waBar" href="#contact">WhatsApp</a><a class="btn" href="app/">Member login</a></div>
 
 <script src="app/config.js"></script>
 <script>
@@ -247,9 +285,31 @@ function render(g){
 }
 function observe(){const els=document.querySelectorAll('.fade:not(.in)');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});els.forEach(e=>io.observe(e))}
-render(G0);
+const SVC0=[{t:'Strength training',d:'Coach-made plans to build strength and muscle, with proper form.'},{t:'Weight loss',d:'Fat loss with training, cardio and a diet plan you can follow.'},{t:'Muscle gain',d:'Progressive workouts and high-protein diet plans to bulk up right.'},{t:'Diet & nutrition',d:'Daily meal plans with quantities, macros and meal-time reminders.'},{t:'Personal training',d:'One-to-one guidance from the coach for faster results.'},{t:'Cardio & conditioning',d:'Stamina and fitness sessions to keep your heart and body fit.'}];
+const SVI=['🏋️','🔥','💪','🥗','🤝','🏃','🧘','🥊','⚡'];
+function renderSvc(list){$('#svcBox').innerHTML=(list&&list.length?list:SVC0).map((x,i)=>`<div class="card svc fade"><div class="ic">${SVI[i%SVI.length]}</div><h3>${esc(x.t)}</h3><p>${esc(x.d||'')}</p></div>`).join('');observe()}
+const SK={testimonial:'Testimonial',achievement:'Achievement',gallery:'Our gym'};
+let sTimer=null;
+function renderSlides(list){if(!list||!list.length)return;$('#stories').hidden=false;$('#lnSt').hidden=false;const sl=$('#slider');
+  sl.innerHTML=list.map(x=>x.img?`<div class="slide"><div class="ph" style="background-image:url('${esc(x.img)}')"><span class="k">${SK[x.kind]||''}</span></div>${x.title||x.caption?`<div class="bd">${x.title?`<h3>${esc(x.title)}</h3>`:''}${x.caption?`<p>${esc(x.caption)}</p>`:''}</div>`:''}</div>`
+   :`<div class="slide q"><div class="qt">“</div><p>${esc(x.caption||'')}</p><h3>${esc(x.title||'')}</h3><span class="k" style="align-self:flex-start">${SK[x.kind]||''}</span></div>`).join('');
+  const cards=[...sl.children];const dots=$('#dots');
+  const per=()=>Math.max(1,Math.round(sl.clientWidth/(cards[0].offsetWidth+16)));
+  const pages=()=>Math.max(1,Math.ceil(cards.length/per()));
+  const drawDots=()=>{dots.innerHTML=Array.from({length:pages()},(_,i)=>`<button aria-label="Slide ${i+1}" data-i="${i}"></button>`).join('');dots.hidden=pages()<2;upd()};
+  const cur=()=>Math.round(sl.scrollLeft/(sl.clientWidth+16));
+  const go=i=>{const n=pages();i=(i+n)%n;sl.scrollTo({left:i*(sl.clientWidth+16)})};
+  const upd=()=>dots.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===Math.min(cur(),pages()-1)));
+  dots.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);restart()}};
+  $('#sPrev').onclick=()=>{go(cur()-1);restart()};$('#sNext').onclick=()=>{go(cur()+1);restart()};
+  sl.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});addEventListener('resize',drawDots);
+  const restart=()=>{clearInterval(sTimer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&pages()>1)sTimer=setInterval(()=>go(cur()+1),4500)};
+  sl.addEventListener('pointerenter',()=>clearInterval(sTimer));sl.addEventListener('pointerleave',restart);
+  document.querySelector('.arrows').style.visibility=pages()>1?'':'hidden';drawDots();restart()}
+render(G0);renderSvc(null);
 (async()=>{try{const C=window.EFT_CONFIG;if(!C)return;const r=await fetch(C.url+'/rest/v1/gym_info?id=eq.1&select=*',{headers:{apikey:C.anonKey,Authorization:'Bearer '+C.anonKey}});
-  const [g]=await r.json();if(g)render(Object.assign({},G0,Object.fromEntries(Object.entries(g).filter(([,v])=>v!=null&&v!==''))))}catch(e){}})();
+  const [g]=await r.json();if(g)render(Object.assign({},G0,Object.fromEntries(Object.entries(g).filter(([,v])=>v!=null&&v!==''))));if(g&&g.services)renderSvc(g.services)}catch(e){}})();
+(async()=>{try{const C=window.EFT_CONFIG;if(!C)return;const r=await fetch(C.url+'/rest/v1/site_slides?select=*&order=sort.asc,created_at.desc',{headers:{apikey:C.anonKey,Authorization:'Bearer '+C.anonKey}});const l=await r.json();if(Array.isArray(l))renderSlides(l)}catch(e){}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
