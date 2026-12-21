@@ -1433,8 +1433,8 @@ function smsDialog(){dialog(`<div style="font-size:30px">⚡</div><h3>UPI auto-c
   <ol class="smsteps sm"><li><a class="lnk" href="${esc(APK)}">Download the Elite Fitness Android app</a> and install it (choose "Install anyway" if Android warns you).</li><li>Open it, sign in, and come back to this screen.</li><li>Tap <b>Connect this phone</b>, then allow SMS.</li></ol>
   ${isAndroid()?`<a class="btn ok smcon" href="${esc(conLink(url))}">📲 Connect this phone</a>`:'<p class="xs mut" style="margin:0">Open this screen on your Android phone to connect it.</p>'}</div>
   <details class="smadv"><summary class="xs mut">Other option: separate SMS forwarder app</summary><p class="xs mut">Install "Incoming SMS to URL forwarder" (F-Droid), sender <b>*</b>, text filter <b>(?i)credited</b>, and paste this link:</p>
-  <div class="smurl"><code>${esc(url)}</code><button class="sbtn ok" id="smc">Copy link</button></div></details>
-  <p class="xs mut" style="margin:4px 0 10px">Keep this link private. <button class="lnk" id="smn" type="button">Make a new link</button> if someone else saw it.</p>
+  <div class="smurl"><code>${esc(url)}</code><button class="sbtn ok" id="smc">Copy link</button></div><p class="xs mut" style="margin:4px 0 10px">Keep this link private. <button class="lnk" id="smn" type="button">Make a new link</button> if someone else saw it.</p></details>
+  
   <h4 style="margin:6px 0">Recent bank SMS</h4>${L.length?L.map(x=>`<div class="smrow"><span class="sp">${rs2(x.amount||0)} <span class="xs mut">${esc(x.sender||'')} · ${esc(ago(new Date(x.created_at).getTime()))}</span></span><b class="${x.result==='matched'?'ok':''}">${x.result==='matched'?'✓ Auto-confirmed':x.result==='duplicate'?'Repeat':'Not matched'}</b></div>`).join(''):'<p class="xs mut">No SMS yet. Pay ₹1 to yourself to test: it shows here as "Not matched".</p>'}
   <p class="xs mut" style="margin:8px 0 0">Not matched means the amount was not an open request (old QR, different amount, or cash). Use Confirm in "Payments to confirm" for those.</p>`;
   box.querySelector('#smc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);toast('Link copied')};
