@@ -539,6 +539,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 .oacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.oacts:empty{display:none}
 .sseg button{font-size:12.5px;padding-left:4px;padding-right:4px}
 .rzone{margin-top:10px;color:#fff;border:0!important;background:linear-gradient(135deg,#0e4a6b,#1f6f9c 55%,#5bb6d9)}.rzone .xs{color:rgba(255,255,255,.85)}
+.upibox{margin-top:12px;padding:12px;border-radius:16px;background:var(--card2,#f1f4f8)}
+.qrw{display:flex;gap:12px;align-items:center}.qr{width:132px;height:132px;flex:none;background:#fff;border-radius:12px;padding:4px;display:grid;place-items:center;box-shadow:0 4px 14px -8px rgba(0,0,0,.3)}.qr svg{width:100%;height:100%;display:block}
+.qrt{display:grid;gap:4px;font-size:13px}.qrt b{font-size:15px}.qrt span b{font-size:inherit}.cpupi{font-size:12px;padding:0 4px}
+.uapps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.uapp{text-align:center;padding:10px 4px;border-radius:12px;font-weight:700;font-size:12.5px;text-decoration:none;color:#fff}
+.uapp.gp{background:#1a73e8}.uapp.pp{background:#5f259f}.uapp.pt{background:#00baf2}.uapp.ot{background:#0f2236}
 .paych{display:grid;gap:6px;margin-top:10px}.paych label{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;cursor:pointer}.paych label:has(input:checked){border-color:#3b7fc4;background:rgba(59,127,196,.07)}.paych input{width:auto;margin:0}
 .onote.slot{background:rgba(59,127,196,.1);font-weight:600}
 .mlist{display:grid;gap:4px;max-height:55vh;overflow:auto}.mrow{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;border:1px solid var(--line);cursor:pointer}.mrow.off{opacity:.5}.mrow>span{font-size:22px}
@@ -1368,18 +1373,25 @@ const isMob=()=>/android|iphone|ipad|ipod/i.test(navigator.userAgent);
 const payPlans=()=>{const P=prices();return Object.keys(PLANS).filter(k=>k!=='trial'&&+P[k]>0).map(k=>({k,n:PLANS[k][0],m:PLANS[k][1],a:+P[k]}))};
 const myClaim=()=>(S.claims||[]).find(x=>x.user_id===(me&&me.id)&&x.status==='pending');
 async function loadClaims(){if(!sb)return;try{const r=await fetchAll('pay_claims');S.claims=(r||[]).filter(x=>x.status==='pending')}catch(e){}}
+function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='qr.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function upiQS(p){const g=S.gym||{};return new URLSearchParams({pa:g.upi,pn:g.name||'Elite Fitness',am:String(p.a),cu:'INR',tn:((g.name||'Elite Fitness')+' '+p.n+' - '+((me&&me.name)||'')).slice(0,60)}).toString().replace(/\+/g,'%20').replace(/%40/g,'@')}
+const UPIAPPS=[['GPay','tez://upi/pay?','gp'],['PhonePe','phonepe://pay?','pp'],['Paytm','paytmmp://pay?','pt'],['Other UPI app','upi://pay?','ot']];
+function upiBox(p){const g=S.gym||{};const qs=upiQS(p);
+ return `<div class="upibox"><div class="qrw"><div class="qr" data-qr="${esc('upi://pay?'+qs)}"><span class="mut xs">Loading QR…</span></div><div class="qrt"><b>Scan & pay ${rs(p.a)}</b><span>The amount is filled in for <b>${esc(p.n)}</b>. Scan with any UPI app.</span><span class="xs mut">UPI ID: <b>${esc(g.upi)}</b> <button class="lnk cpupi" type="button">Copy</button></span></div></div>
+ ${isMob()?`<div class="xs mut" style="margin:10px 0 6px">Or pay from an app on this phone:</div><div class="uapps">${UPIAPPS.map(([n,sch,k])=>`<a class="uapp ${k}" href="${esc(sch+qs)}">${n}</a>`).join('')}</div>`:''}</div>`}
+async function drawQRs(root){try{await loadQR()}catch(e){return}root.querySelectorAll('[data-qr]').forEach(el=>{const q=qrcode(0,'M');q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})});
+ root.querySelectorAll('.cpupi').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText((S.gym||{}).upi||'');toast('UPI ID copied')})}
 function upiLink(p){const g=S.gym||{};const q=new URLSearchParams({pa:g.upi,pn:g.name||'Elite Fitness',am:String(p.a),cu:'INR',tn:((g.name||'Elite Fitness')+' '+p.n+' - '+((me&&me.name)||'')).slice(0,60)});return 'upi://pay?'+q.toString().replace(/\+/g,'%20').replace(/%40/g,'@')}
 function payBtn(lbl){return S.gym&&S.gym.upi?`<button class="btn upi" data-pay>${lbl||'💳 Pay with UPI'}</button>`:''}
 function payDialog(){const g=S.gym||{};if(!g.upi){toast('Online payment is not set up yet. Please pay at the gym.');return}const L=payPlans();if(!L.length)return;
  const cur=S.subs[me.id]||{};let sel=L.find(p=>p.k===cur.plan)||L[0];
- dialog(`<div style="font-size:30px">💳</div><h3>Pay with UPI</h3><p class="mut sm" style="margin-top:0">Choose your plan. Your UPI app (GPay, PhonePe, Paytm) opens with the amount filled in.</p>
+ dialog(`<div style="font-size:30px">💳</div><h3>Pay with UPI</h3><p class="mut sm" style="margin-top:0">Choose your plan, then scan the QR or open your UPI app. The amount is filled in for you.</p>
  <div class="pplans">${L.map(p=>`<button data-pp="${p.k}" class="${p.k===sel.k?'on':''}"><b>${esc(p.n)}</b><span>${p.m?p.m+' month'+(p.m>1?'s':''):'Never expires'}</span><em>₹${p.a.toLocaleString('en-IN')}</em></button>`).join('')}</div>
  <div id="pgo"></div>
  <div class="paid2"><b class="sm">Already paid?</b><input id="pref" placeholder="UPI reference number (optional)" inputmode="numeric" maxlength="30"><button class="btn ok" id="pdone">✓ I have paid</button><p class="xs mut" style="margin:0">Coach Saif checks the payment and unlocks your plan.</p></div>
  <div class="acts"><button class="btn gh" data-n>Close</button></div>`,(d,close)=>{
   const draw=()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.classList.toggle('on',b.dataset.pp===sel.k));
-   d.querySelector('#pgo').innerHTML=isMob()?`<a class="btn upi big" href="${esc(upiLink(sel))}">Pay ₹${sel.a.toLocaleString('en-IN')} now</a>`:`<div class="upid"><span class="xs mut">Pay ₹${sel.a.toLocaleString('en-IN')} from any UPI app to</span><b>${esc(g.upi)}</b><button class="sbtn" id="pcp">Copy UPI ID</button></div>`;
-   const cp=d.querySelector('#pcp');if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(g.upi);toast('UPI ID copied')}};
+   d.querySelector('#pgo').innerHTML=upiBox(sel);drawQRs(d)};
   d.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{sel=L.find(p=>p.k===b.dataset.pp);draw()});draw();
   d.querySelector('[data-n]').onclick=close;
   d.querySelector('#pdone').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const row={user_id:me.id,plan:sel.k,amount:sel.a,ref:d.querySelector('#pref').value.trim()||null};
@@ -1441,7 +1453,7 @@ function reviewOrder(){const ci=cartInfo();if(!ci.n)return;
    const {data,error}=await sb.from('orders').insert(row).select().single();
    if(error){b.disabled=false;b.textContent='Place order';toast(navigator.onLine?'Could not place: '+error.message:'You are offline. Connect to order.');return}
    S.orders.unshift(data);setCart({});ls.set(shopKey(),{menu:S.menu,orders:S.orders});close();shopSeg='mine';render();
-   const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Tap below to pay '+rs(data.total)+' by UPI.':'Pay '+rs(data.total)+' at the gym counter.'} You get a notification when it's ready.</p>${upiP?`<a class="btn upi big" href="${esc(upiLink({a:data.total,n:ordNo(data)}))}">Pay ${rs(data.total)} now</a>`:''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Done':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2})}})}
+   const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Scan the QR or open your UPI app to pay '+rs(data.total)+'.':'Pay '+rs(data.total)+' at the gym counter.'} You get a notification when it's ready.</p>${upiP?upiBox({a:data.total,n:ordNo(data)}):''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Done':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2;if(upiP)drawQRs(d2)})}})}
 async function cancelOrder(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
  const {error}=await sb.from('orders').update({status:'cancelled'}).eq('id',id);if(error){toast('Could not cancel: '+error.message);return}const o=S.orders.find(x=>x.id===id);if(o)o.status='cancelled';ls.set(shopKey(),{menu:S.menu,orders:S.orders});render();toast('Order cancelled')}
 
