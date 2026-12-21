@@ -565,7 +565,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 .paidok{text-align:center;padding:6px 0}.paidok .pk{width:68px;height:68px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#fff;background:linear-gradient(135deg,#22a565,#128c4e);box-shadow:0 12px 30px -10px rgba(34,165,101,.7);animation:pkpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pkpop{from{transform:scale(.3);opacity:0}}
 .smst{display:inline-block;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#f2f4f8;color:#5b6b7c}.smst.on{background:#e5f6ec;color:#1f7a4d}
-.smsteps{margin:0 0 10px;padding-left:20px;display:grid;gap:5px}.smurl{display:flex;gap:8px;align-items:center;background:#f2f4f8;border-radius:12px;padding:8px 8px 8px 10px}.smurl code{flex:1;font-size:11px;word-break:break-all;color:#0f2236}
+.smsteps{margin:0 0 10px;padding-left:20px;display:grid;gap:5px}.smapp{background:#eef4fb;border-radius:14px;padding:12px 12px 10px;margin-bottom:10px}.smcon{display:block;text-align:center;margin-top:4px;text-decoration:none}.smadv{margin:2px 0 10px}.smadv summary{cursor:pointer;padding:4px 0}
+.smurl{display:flex;gap:8px;align-items:center;background:#f2f4f8;border-radius:12px;padding:8px 8px 8px 10px}.smurl code{flex:1;font-size:11px;word-break:break-all;color:#0f2236}
 .smrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(15,34,54,.07);font-size:13px}.smrow b{font-size:12px;color:#a35b00}.smrow b.ok{color:#1f7a4d}.opaid{color:#1f7a4d}
 </style>
 </head>
@@ -1427,15 +1428,20 @@ function smsDialog(){dialog(`<div style="font-size:30px">⚡</div><h3>UPI auto-c
  const load=async(nw)=>{const {data:h,error}=await sb.rpc('sms_hook_info',{p_new:!!nw});if(error){box.innerHTML='<p class="xs mut">Could not load: '+esc(error.message)+'</p>';return}
   const url=sbUrl()+'/functions/v1/upi-sms?k='+h.key;let L=[];try{const r=await sb.from('sms_log').select('created_at,sender,amount,ref,result,intent_id').order('id',{ascending:false}).limit(8);L=r.data||[]}catch(e){}
   box.innerHTML=`<div class="smst ${h.last?'on':''}">${h.last?'✅ Connected · last bank SMS '+esc(ago(new Date(h.last).getTime())):'⚪ Not connected yet'}</div>
-  <p class="sm" style="margin:10px 0 6px">When a member pays by UPI, your bank sends you an SMS. A free app on your Android phone forwards only that SMS here, and the member's plan unlocks by itself.</p>
-  <ol class="smsteps sm"><li>On the phone that gets your bank SMS (for ${esc((S.gym||{}).upi||'your UPI')}), install <b>Incoming SMS to URL forwarder</b> (free, open source) from <a class="lnk" href="https://f-droid.org/packages/tech.bogomolov.incomingsmsgateway/" target="_blank" rel="noopener">F-Droid</a> or <a class="lnk" href="https://github.com/bogkonstantin/android_income_sms_gateway_webhook/releases" target="_blank" rel="noopener">GitHub</a>.</li>
-  <li>Open it, tap <b>+</b>. Sender: <b>*</b>. Text filter: <b>(?i)credited</b>.</li><li>URL: paste the link below. Keep the JSON template as it is. Save.</li><li>Allow SMS permission, Autostart and no battery limit for the app.</li></ol>
-  <div class="smurl"><code>${esc(url)}</code><button class="sbtn ok" id="smc">Copy link</button></div><p class="xs mut" style="margin:4px 0 10px">Keep this link private. <button class="lnk" id="smn" type="button">Make a new link</button> if someone else saw it.</p>
+  <p class="sm" style="margin:10px 0 8px">When a member pays by UPI, your bank sends you a "credited" SMS. The Elite Fitness Android app reads only that SMS and the member's plan unlocks by itself.</p>
+  <div class="smapp"><b>On the phone that gets your bank SMS (${esc((S.gym||{}).upi||'your UPI')}):</b>
+  <ol class="smsteps sm"><li><a class="lnk" href="${esc(APK)}">Download the Elite Fitness Android app</a> and install it (choose "Install anyway" if Android warns you).</li><li>Open it, sign in, and come back to this screen.</li><li>Tap <b>Connect this phone</b>, then allow SMS.</li></ol>
+  ${isAndroid()?`<a class="btn ok smcon" href="${esc(conLink(url))}">📲 Connect this phone</a>`:'<p class="xs mut" style="margin:0">Open this screen on your Android phone to connect it.</p>'}</div>
+  <details class="smadv"><summary class="xs mut">Other option: separate SMS forwarder app</summary><p class="xs mut">Install "Incoming SMS to URL forwarder" (F-Droid), sender <b>*</b>, text filter <b>(?i)credited</b>, and paste this link:</p>
+  <div class="smurl"><code>${esc(url)}</code><button class="sbtn ok" id="smc">Copy link</button></div></details>
+  <p class="xs mut" style="margin:4px 0 10px">Keep this link private. <button class="lnk" id="smn" type="button">Make a new link</button> if someone else saw it.</p>
   <h4 style="margin:6px 0">Recent bank SMS</h4>${L.length?L.map(x=>`<div class="smrow"><span class="sp">${rs2(x.amount||0)} <span class="xs mut">${esc(x.sender||'')} · ${esc(ago(new Date(x.created_at).getTime()))}</span></span><b class="${x.result==='matched'?'ok':''}">${x.result==='matched'?'✓ Auto-confirmed':x.result==='duplicate'?'Repeat':'Not matched'}</b></div>`).join(''):'<p class="xs mut">No SMS yet. Pay ₹1 to yourself to test: it shows here as "Not matched".</p>'}
   <p class="xs mut" style="margin:8px 0 0">Not matched means the amount was not an open request (old QR, different amount, or cash). Use Confirm in "Payments to confirm" for those.</p>`;
   box.querySelector('#smc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);toast('Link copied')};
   box.querySelector('#smn').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? The old link stops working';return}await load(true);toast('New link made. Update it in the SMS app.')}};
  load(false)})}
+const APK='https://theelitefit.in/app/elite-fitness.apk';const isAndroid=()=>/android/i.test(navigator.userAgent);
+const conLink=u=>'intent://setup?u='+encodeURIComponent(u)+'#Intent;scheme=eftpay;package=com.theelitefit.app;S.browser_fallback_url='+encodeURIComponent(APK)+';end';
 const sbUrl=()=>(window.EFT_CONFIG&&EFT_CONFIG.url)||'https://tpqjxuhepgrcmpzmcqlb.supabase.co';
 async function orderPay(id){const o=S.orders.find(x=>x.id===id);if(!o||!S.gym||!S.gym.upi)return;const it=await payIntent('order',null,o.id);const amt=it?it.amount:o.total;
  dialog(`<div style="font-size:30px">💳</div><h3>Pay for ${ordNo(o)}</h3>${upiBox({a:amt,n:ordNo(o),auto:!!it})}<div class="acts"><button class="btn gh" data-n>Close</button></div>`,(d,c)=>{d.querySelector('[data-n]').onclick=c;drawQRs(d);if(it)watchIntent(it.id,d,()=>{c();o.paid_at=new Date().toISOString();render();paidCelebrate('Payment received for '+ordNo(o))})})}
