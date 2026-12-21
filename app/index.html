@@ -461,6 +461,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 @media(min-width:960px){::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(15,34,54,.18);border-radius:10px;border:2px solid transparent;background-clip:content-box}}
 .toast,#toast{border-radius:999px!important}
 
+/* v47: body, badges, check-in, receipts */
+.strow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.stc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;font:inherit;color:inherit;transition:transform .2s}
+.stc:active{transform:scale(.97)}.stc .e{font-size:17px;line-height:1.2}.stc b{font-size:17px;line-height:1.2}.stc span:last-child{font-size:11px;color:var(--mut)}.stc.on{border-color:#22c55e;background:rgba(34,197,94,.06)}
+.bodyc .big{font-size:26px;font-weight:800}.bodyc .spk{flex:none;margin:0 6px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bchips span{font-size:12px;background:var(--card2,#f1f4f8);border-radius:999px;padding:4px 10px;color:var(--mut)}.bchips b{color:var(--ink)}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bgrid input{width:100%}
+.bcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.bcmp figure{margin:0}.bcmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}.bcmp figcaption{font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
+.blist{display:grid;gap:6px;max-height:46vh;overflow:auto}.brow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px}
+.brow img{width:46px;height:46px;object-fit:cover;border-radius:10px;display:block}.bph{width:46px;height:46px;display:grid;place-items:center;font-size:20px;background:var(--card2,#f1f4f8);border-radius:10px;flex:none}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:56vh;overflow:auto}
+.bdg div{text-align:center;padding:12px 6px;border-radius:16px;background:linear-gradient(160deg,rgba(184,134,46,.12),rgba(59,127,196,.08));display:flex;flex-direction:column;gap:2px}
+.bdg span{font-size:28px}.bdg b{font-size:12.5px;line-height:1.2}.bdg i{font-style:normal;font-size:10.5px;color:var(--mut);line-height:1.25}
+.bdg .off{background:var(--card2,#f1f4f8)}.bdg .off span{filter:grayscale(1);opacity:.4}
+.bdrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:24px}
+.qrbox{background:#fff;border-radius:18px;padding:10px;max-width:280px;margin:0 auto}.qrbox svg{width:100%;height:auto;display:block}
+.chkl{display:flex;flex-wrap:wrap;gap:6px}.chkl span{font-size:12.5px;background:rgba(34,197,94,.1);border-radius:999px;padding:4px 10px;font-weight:600}.chkl i{font-style:normal;color:var(--mut);font-weight:500}
+.waacts{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.rcpt{white-space:pre-wrap;font:13px/1.5 Inter,system-ui,sans-serif;background:var(--card2,#f1f4f8);border-radius:14px;padding:12px;margin:0;text-align:left}
 /* links + compact push v46 */
 .pushc.mini{padding:8px 10px 8px 12px!important;gap:10px;margin:8px 0}
 .pushc.mini .pi{font-size:18px}
@@ -619,6 +638,7 @@ let lastTab=null,animT;function render(){document.body.classList.toggle('noauth'
  remindSub();
  if(!curClient()&&t!=='exercises'&&t!=='clients'&&t!=='me'){v.innerHTML=noClient();return}
  ({diet:viewDiet,home:viewHome,workout:viewWorkout,exercises:viewExercises,progress:viewProgress,clients:coach?viewCoach:viewProfile,me:coach?viewMe:viewProfile})[t](v);
+ if(t==='progress')addBody(v);if(t==='home')addHome(v);
  if(v.classList.contains('anim'))requestAnimationFrame(()=>v.querySelectorAll('.kp .big,.stats b').forEach(countUp));movePill();
 }
 function noClient(){return `<div class="card hero" style="margin-top:20px"><img class="lg-l" src="logo.png" alt=""><img class="lg-d" src="logo-dark.png" alt=""><div><h2>No clients yet</h2><p class="mut">Send your clients this app's link. As soon as they create an account they appear in your Clients tab, with all their workouts and progress.</p><button class="btn" id="cpL">Copy app link</button></div></div>`}
@@ -639,19 +659,22 @@ function subInfo(id){const s=S.subs[id];const today=isoD(Date.now());
 function subBadge(id){const i=subInfo(id);const st={active:['#22c55e',i.s&&String(i.s.end_date).startsWith('9999')?'Lifetime access':'Active till '+fmtD(i.s&&i.s.end_date)],due:['#e8c27a',(i.left===0?'Ends today':'Ends in '+i.left+' day'+(i.left>1?'s':''))+' · '+fmtD(i.s&&i.s.end_date)],expired:['#f0444c','Expired '+fmtD(i.s&&i.s.end_date)],unpaid:['#f0444c','Not paid'],future:['#9cc3d6','Starts '+fmtD(i.s&&i.s.start_date)]}[i.state];
  return `<span class="xs" style="display:inline-flex;align-items:center;gap:6px;color:${st[0]};font-weight:700"><i style="width:7px;height:7px;border-radius:50%;background:${st[0]};display:inline-block"></i>${esc(st[1])}${i.s&&i.s.plan&&i.state!=='unpaid'&&i.s.plan!=='lifetime'?' · '+esc(PLANS[i.s.plan]?PLANS[i.s.plan][0]:i.s.plan):''}</span>`}
 function subDialog(cid){const c=S.clients[cid];const cur=S.subs[cid]||{};const today=isoD(Date.now());
- dialog(`<h3>Subscription · ${esc(c.name)}</h3><div style="display:grid;gap:10px">
+ const st0=subInfo(cid).state;const canRem=c.phone&&st0!=='active';const canRc=c.phone&&cur.status==='paid'&&cur.plan!=='trial';
+ dialog(`<h3>Subscription · ${esc(c.name)}</h3>${canRem||canRc?`<div class="waacts">${canRem?'<button class="sbtn ok" id="remB">💬 Send renewal reminder</button>':''}${canRc?'<button class="sbtn" id="rcB">🧾 Send receipt</button>':''}</div>`:''}<div style="display:grid;gap:10px">
  <label class="sm mut">Plan<select id="sp">${Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${(cur.plan||'monthly')===k?' selected':''}>${v[2]?`${v[0]} (${v[2]} days)`:v[1]?`${v[0]} (${v[1]} month${v[1]>1?'s':''})`:v[0]+' (never expires)'}</option>`).join('')}</select></label>
  <p id="stw" class="xs" style="margin:-4px 0 0;color:var(--gold);display:none"></p><label class="sm mut" id="ssl">Payment<select id="ss"><option value="paid" selected>Paid (cash)</option><option value="unpaid">Not paid</option></select></label>
+ <label class="sm mut" id="sal">Amount paid (₹)<input type="number" id="sa" inputmode="numeric" min="0" step="50"></label>
  <label class="sm mut">Paid on / starts<input type="date" id="sd" value="${(()=>{const st=subInfo(cid).state;if(st==='due'&&cur.end_date){const d=new Date(cur.end_date+'T00:00');d.setDate(d.getDate()+1);return isoD(d)}return st==='active'&&cur.start_date?cur.start_date:today})()}"></label>
  <div class="card" style="margin:0;padding:12px"><span class="mut xs">ACCESS UNTIL</span><div id="se" style="font-weight:800;font-size:18px"></div></div></div>
  <div class="acts"><button class="btn gh" data-n>Cancel</button><button class="btn ok" data-y>Save</button></div>`,(d,close)=>{
-  const upd=()=>{const pl=d.querySelector('#sp').value,tr=pl==='trial';d.querySelector('#ssl').style.display=tr?'none':'';const w=d.querySelector('#stw');w.style.display=tr?'':'none';w.textContent=cur.trial_used?'⚠️ '+c.name+' already had a free trial before.':'Free trial: full access for 6 days, no payment. One trial per client.';const st=tr?'paid':d.querySelector('#ss').value;d.querySelector('#se').textContent=st==='paid'?fmtD(endFor(pl,d.querySelector('#sd').value||today)):'Locked (not paid)'};
-  ['#sp','#ss','#sd'].forEach(q=>d.querySelector(q).oninput=upd);upd();
+  const upd=()=>{const pl=d.querySelector('#sp').value,tr=pl==='trial';d.querySelector('#ssl').style.display=tr?'none':'';const w=d.querySelector('#stw');w.style.display=tr?'':'none';w.textContent=cur.trial_used?'⚠️ '+c.name+' already had a free trial before.':'Free trial: full access for 6 days, no payment. One trial per client.';const st=tr?'paid':d.querySelector('#ss').value;const sa=d.querySelector('#sa');d.querySelector('#sal').style.display=tr||st!=='paid'||pl==='lifetime'&&!+prices().lifetime?'none':'';if(!sa.dataset.ed)sa.value=(cur.plan===pl&&cur.amount)?cur.amount:(+prices()[pl]||'');d.querySelector('#se').textContent=st==='paid'?fmtD(endFor(pl,d.querySelector('#sd').value||today)):'Locked (not paid)'};
+  ['#sp','#ss','#sd'].forEach(q=>d.querySelector(q).oninput=upd);d.querySelector('#sa').oninput=e=>{e.target.dataset.ed=1};upd();
+  if(d.querySelector('#remB'))d.querySelector('#remB').onclick=()=>waTo(c.phone,remindText(cid));if(d.querySelector('#rcB'))d.querySelector('#rcB').onclick=()=>waTo(c.phone,receiptText(cid));
   d.querySelector('[data-n]').onclick=close;
   d.querySelector('[data-y]').onclick=async()=>{const plan=d.querySelector('#sp').value,status=plan==='trial'?'paid':d.querySelector('#ss').value,sd=d.querySelector('#sd').value||today;
-   const row={user_id:cid,plan,status,payment_mode:plan==='trial'?'trial':'cash',start_date:status==='paid'?sd:null,end_date:status==='paid'?endFor(plan,sd):null,trial_used:!!cur.trial_used||plan==='trial',updated_at:new Date().toISOString()};
+   const row={user_id:cid,plan,status,payment_mode:plan==='trial'?'trial':'cash',start_date:status==='paid'?sd:null,end_date:status==='paid'?endFor(plan,sd):null,trial_used:!!cur.trial_used||plan==='trial',amount:status==='paid'&&plan!=='trial'?(+d.querySelector('#sa').value||null):null,updated_at:new Date().toISOString()};
    const {error}=await sb.from('subscriptions').upsert(row);if(error){toast(navigator.onLine?'Could not save: '+error.message:'You are offline. Connect to save.');return}
-   S.subs[cid]=row;cache();close();render();toast(status==='paid'?c.name+(plan==='lifetime'?' unlocked for lifetime':plan==='trial'?' free trial till '+fmtD(row.end_date):' unlocked till '+fmtD(row.end_date)):c.name+' marked not paid')}})}
+   S.subs[cid]=row;cache();close();render();if(status==='paid'&&plan!=='trial'&&c.phone)setTimeout(()=>receiptDialog(cid),400);toast(status==='paid'?c.name+(plan==='lifetime'?' unlocked for lifetime':plan==='trial'?' free trial till '+fmtD(row.end_date):' unlocked till '+fmtD(row.end_date)):c.name+' marked not paid')}})}
 const PRICE0={monthly:1000,quarterly:3000,half_yearly:6000,annual:12000};
 const prices=()=>({...PRICE0,...((S.gym&&S.gym.prices)||{})});
 function priceList(){const P=prices();const rows=Object.keys(PLANS).filter(k=>+P[k]>0).map(k=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="sp">${esc(PLANS[k][0])}${PLANS[k][1]?` <span class="xs mut">(${PLANS[k][1]} month${PLANS[k][1]>1?'s':''})</span>`:''}</span><b>₹${(+P[k]).toLocaleString('en-IN')}</b></div>`).join('');return rows?`<div style="margin-top:10px"><div class="xs mut" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Plan prices</div>${rows}</div>`:''}
@@ -775,8 +798,9 @@ function bindWorkout(v){const a=S.active;
 }
 function finish(){const a=S.active;const st=wStats(a);if(!st.sets){toast('Complete at least one set (tap ✓)');return}
  const undone=a.ex.reduce((n,e)=>n+e.sets.filter(s=>!s.done).length,0);
- const go=async()=>{const w={id:a.id,c:a.c,title:a.title,start:a.start,end:a.edit?a.edit.end:Date.now(),ex:a.ex.map(e=>({id:e.id,note:e.note||'',rest:e.rest,sets:e.sets.filter(isDone).map(s=>({k:s.k||'n',kg:+s.kg||0,r:+s.r||0,sec:+s.sec||0,done:true}))})).filter(e=>e.sets.length)};
-  await put('workouts',w);S.active=null;saveActive();stopRest();location.hash='#home';render();openSheet({k:'w',id:w.id,fresh:true})};
+ const b0=new Set(badgesOf(a.c).filter(x=>x.on).map(x=>x.id));const go=async()=>{const w={id:a.id,c:a.c,title:a.title,start:a.start,end:a.edit?a.edit.end:Date.now(),ex:a.ex.map(e=>({id:e.id,note:e.note||'',rest:e.rest,sets:e.sets.filter(isDone).map(s=>({k:s.k||'n',kg:+s.kg||0,r:+s.r||0,sec:+s.sec||0,done:true}))})).filter(e=>e.sets.length)};
+  await put('workouts',w);S.active=null;saveActive();stopRest();location.hash='#home';render();openSheet({k:'w',id:w.id,fresh:true});
+  setTimeout(()=>{const nb=badgesOf(w.c).filter(x=>x.on&&!b0.has(x.id));let pr=0;try{pr=prsFor(w).length}catch(e){}if(nb.length)toast('🏅 New badge: '+nb.map(x=>x.e+' '+x.t).join(', '));else if(pr)toast('🏆 '+pr+' new personal best'+(pr>1?'s':'')+'!')},1200)};
  if(undone)confirmBox('Finish workout?',`${undone} unfinished set${undone>1?'s':''} will not be saved.`,'Finish',go,false);else go()}
 function viewStart(v){const c=curClient();const rs=rList(c.id);const td=new Date().getDay();
  const sortP=a=>a.sort((x,y)=>(y.bc-x.bc));
@@ -975,6 +999,7 @@ async function savePushSub(quiet){try{const reg=await navigator.serviceWorker.re
 async function enablePush(){if(!pushOK())return toast('This browser does not support notifications');
  const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for this app.');render();return}
  if(await savePushSub(false)){toast('🔔 Notifications are on');render()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bdg],[data-chk]');if(b&&b.closest('#view')){const c=curClient()||me;if(b.hasAttribute('data-bdg'))badgesDialog(c);else if(!coach&&!inToday(c.id))chkInfo();return}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(t&&t.closest('#view')){location.hash='#'+t.dataset.nav}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest&&e.target.closest('[data-nav],[data-cf2]');if(t)t.click()}});
 function pushCardHTML(){if(!authUser||!sb)return '';const iosNeedsInstall=isIOS()&&!isStandalone();
@@ -1124,7 +1149,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
  <div class="seg" id="cfs">${[['all','All'],['unpaid','Unpaid'],['due','Due soon'],['active','Active']].map(([k,l])=>{const n=k==='all'?cs.length:cs.filter(c=>{const st=subInfo(c.id).state;return k==='unpaid'?['unpaid','expired','future'].includes(st):st===k}).length;return `<button data-cf="${k}" class="${cf===k||(cf==='ok'&&k==='active')?'on':''}">${l} (${n})</button>`}).join('')}</div>
  <div id="cfn" class="xs mut" style="margin:6px 2px 0"></div><div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
  const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future','due'].includes(st):cf==='ok'?['active','due'].includes(st):cf==='trained'?s.a.n>0:cf==='idle'?(!s.last||Date.now()-s.last.start>7*DAY):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
-  return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total</div>${cleanWarn(s.c,s.last)}</div></button>
+  return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total${inToday(s.c.id)?' · ✅ in gym today':visitsMonth(s.c.id)?' · 📍 '+visitsMonth(s.c.id)+' visits':''}</div>${cleanWarn(s.c,s.last)}</div></button>
   <div class="cr">${s.c.phone?`<div class="xs" style="display:flex;gap:6px;align-items:center"><a href="tel:${esc(s.c.phone)}" style="color:var(--ink);text-decoration:none">📞 ${esc(fmtPhone(s.c.phone))}</a></div>`:'<div class="xs mut">📞 No number yet</div>'}
   ${(()=>{const st=subInfo(s.c.id).state;const pay=st!=='active';return `<button class="sbtn ${pay?'ok':''}" data-sub="${esc(s.c.id)}">💳 ${st==='due'?'Renew':pay?'Mark paid':'Manage plan'}</button>`})()}</div></div>
   <button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="display:block;width:100%;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><div class="stats">${''}<div><b>${s.a.n}</b><span>This week ${dl(s.a.n,s.b.n)}</span></div><div><b>${fmtN(s.a.vol)} kg</b><span>Volume ${dl(s.a.vol,s.b.vol)}</span></div><div><b>${fmtN(s.b.vol)} kg</b><span>Last week</span></div></div></button>
@@ -1160,15 +1185,16 @@ async function slidesDialog(){let list=[];try{const r=await sb.from('site_slides
 function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=cs.filter(c=>subInfo(c.id).ok).length;
  v.innerHTML=`${meCard(true)}
  <div class="stats sgo"><button data-go="all"><b>${cs.length}</b><span>Clients ›</span></button><button data-go="ok"><b>${paid}</b><span>Active ›</span></button><button data-go="unpaid"><b>${cs.length-paid}</b><span>Unpaid ›</span></button></div></div>
- ${gymCard()}
+ ${attendCard()}${gymCard()}
  <div class="card"><div class="row"><h3 class="sp">Gym details</h3><button class="sbtn" id="gym3">🏋️ Edit</button></div><p class="mut sm" style="margin:6px 0 0">Address, timings, prices, services and social links. Shown in the app, in WhatsApp invites and on the website.</p></div>
  <div class="card"><div class="row"><h3 class="sp">Website photos</h3><button class="sbtn" id="sld">🖼️ Manage</button></div><p class="mut sm" style="margin:6px 0 0">Testimonials, achievements and gym photos shown as a slider on theelitefit.in.</p></div>
  <div class="card row ydata"><div class="sp"><b class="sm">Your data</b><div class="xs mut" id="psync"></div></div><button class="sbtn" id="syn">🔄 Sync</button></div>`;
- bindMe();$('#gym3').onclick=()=>gymDialog(false);v.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cf=x.dataset.go;cq='';location.hash='#clients'});$('#sld').onclick=slidesDialog;
+ bindMe();$('#gym3').onclick=()=>gymDialog(false);v.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cf=x.dataset.go;cq='';location.hash='#clients'});$('#sld').onclick=slidesDialog;$('#qrB').onclick=qrDialog;
  $('#psync').textContent=S.sync==='Train like elite'?'✓ Saved and synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()}}
 function viewProfile(v){const ws=wList(me.id);
  v.innerHTML=`${meCard(false)}
  <div class="stats sgo"><button data-nav="progress"><b>${ws.length}</b><span>Workouts ›</span></button><button data-nav="progress"><b>${fmtN(ws.reduce((t,w)=>t+wStats(w).vol,0))} kg</b><span>Volume ›</span></button><button data-nav="home"><b>${ws[0]?esc(ago(ws[0].start)):'–'}</b><span>Last workout ›</span></button></div></div>
+ ${badgeCard(me)}
  <div class="card"><div class="row"><h3 class="sp">Subscription</h3>${subBadge(me.id)}</div><p class="mut sm" style="margin:6px 0 0">${(()=>{const i=subInfo(me.id);return i.s&&i.s.status==='paid'?'Plan: '+esc(PLANS[i.s.plan]?PLANS[i.s.plan][0]:'')+' · paid '+esc(fmtD(i.s.start_date))+(i.s.plan==='lifetime'?' · never expires':' · valid till '+esc(fmtD(i.s.end_date))):'Pay your coach to activate your plan.'})()}</p></div>
  ${gymCard()}
  <div class="card row ydata"><div class="sp"><b class="sm">Your data</b><div class="xs mut" id="psync"></div></div><button class="sbtn" id="syn">🔄 Sync</button></div>`;
@@ -1185,8 +1211,10 @@ async function startUser(user){if(authUser&&authUser.id===user.id)return;authUse
  setMe();render();
  try{await loadAll();S.mode='online';if(!S.clients[user.id]){const p={id:user.id,name:me.name,email:user.email};await sb.from('profiles').upsert(p);S.clients[user.id]={...p,role:'client'}}setMe();await flush()}catch(e){console.warn(e);if(S.mode==='loading')S.mode='offline';toast('Offline: showing data saved on this phone')}
  const ex0=ls.get('eft:extra',null);if(ex0){S.ann=ex0.ann||[];S.greet=ex0.greet||[]}await loadExtras();
- if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();setTimeout(popAnnouncements,900)}
+ {const v7=ls.get(v47k(),null);if(v7){S.body=v7.body||[];S.chk=v7.chk||[]}}await loadV47();
+ if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();doCheckin();setTimeout(popAnnouncements,900)}
 async function boot(){
+ ckFromHash();addEventListener('hashchange',()=>{if(ckFromHash()){render();doCheckin()}});
  fetch('foods.json').then(r=>r.json()).then(j=>{S.foods=j.foods||[];S.supps=j.supplements||[];S.fMap={};S.foods.forEach(f=>S.fMap[f[0].toLowerCase()]=f)}).catch(()=>{});
  try{const r=await fetch('exercises.json');S.ex=await r.json();S.ex.sort((a,b)=>a.n.localeCompare(b.n));S.ex.forEach(x=>S.exMap[x.id]=x)}catch(e){$('#view').innerHTML='<p class="empty">Could not load the exercise library. Reload the page.</p>';return}
  if(!CFG.url||!CFG.anonKey||!window.supabase){render();return}
@@ -1197,6 +1225,109 @@ async function boot(){
   else if(ev==='SIGNED_OUT'){authUser=null;render()}});
  const {data}=await sb.auth.getSession();if(data&&data.session)startUser(data.session.user);else render();
 }
+/* ---------- v47: body tracking, gym check-in, receipts, badges ---------- */
+S.body=S.body||[];S.chk=S.chk||[];
+const BM=[['waist','Waist'],['chest','Chest'],['arms','Arms'],['hips','Hips'],['thighs','Thighs'],['fat','Body fat %']];
+const fmtW=x=>(+x).toFixed(1).replace(/\.0$/,'');
+const bList=id=>(S.body||[]).filter(b=>b.user_id===id).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:((a.created_at||'')<(b.created_at||'')?-1:1));
+const cList=id=>(S.chk||[]).filter(x=>x.user_id===id);
+const monthKey=()=>isoD(Date.now()).slice(0,7);
+const visitsMonth=id=>cList(id).filter(x=>String(x.day).startsWith(monthKey())).length;
+const inToday=id=>cList(id).some(x=>x.day===isoD(Date.now()));
+const v47k=()=>ck()+':v47';
+async function loadV47(){if(!sb)return;try{const [b,c]=await Promise.all([fetchAll('body_logs'),fetchAll('checkins')]);S.body=b||[];S.chk=c||[];ls.set(v47k(),{body:S.body,chk:S.chk})}catch(e){}}
+
+function spark(vals){if(vals.length<2)return '';const W=96,H=36,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
+ const pts=vals.map((v,i)=>`${(i*(W-4)/(vals.length-1)+2).toFixed(1)},${(H-3-(v-mn)/r*(H-6)).toFixed(1)}`).join(' ');
+ return `<svg class="spk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--sky,#3b7fc4)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function bodyCard(c){const L=bList(c.id);const own=c.id===me.id;
+ if(!L.length)return `<div class="card bodyc"><div class="row"><span style="font-size:24px">⚖️</span><div class="sp"><b>Body & weight</b><div class="xs mut">${own?'Log your':'Log '+esc(c.name)+'\'s'} weight, measurements and a progress photo every 2 to 4 weeks.</div></div><button class="btn" id="bAdd">+ Add</button></div></div>`;
+ const ws=L.filter(x=>x.weight!=null&&x.weight!=='');const last=L[L.length-1];const lw=ws[ws.length-1],fw=ws[0];const d=lw&&fw&&lw!==fw?(+lw.weight-+fw.weight):null;const m=last.m||{};
+ return `<div class="card bodyc"><div class="row"><div class="sp lk" id="bHist" role="button" tabindex="0"><div class="mut sm">Body & weight ›</div><div class="big">${lw?fmtW(lw.weight)+'<small style="font-size:15px"> kg</small>':'–'}</div><div class="xs ${d==null?'mut':''}" style="${d!=null?'font-weight:700;color:'+(d<=0?'#16a34a':'var(--gold)'):''}">${d==null?'Logged '+esc(fmtD(last.day)):(d>0?'+':'')+d.toFixed(1)+' kg since '+esc(fmtD(fw.day))}</div></div>${spark(ws.slice(-12).map(x=>+x.weight))}<button class="btn" id="bAdd">+ Add</button></div>
+ ${BM.some(([k])=>m[k])?`<div class="bchips">${BM.filter(([k])=>m[k]).map(([k,l])=>`<span>${l} <b>${esc(m[k])}${k==='fat'?'%':' cm'}</b></span>`).join('')}</div>`:''}</div>`}
+function addBody(v){const c=curClient();if(!c||!me)return;const h=v.querySelector('h2');if(!h)return;h.insertAdjacentHTML('afterend',bodyCard(c));
+ const a=v.querySelector('#bAdd');if(a)a.onclick=()=>bodyDialog(c);const hs=v.querySelector('#bHist');if(hs){hs.onclick=()=>bodyHistory(c);hs.onkeydown=e=>{if(e.key==='Enter')bodyHistory(c)}}}
+function bodyDialog(c){const today=isoD(Date.now());const f=(id,l,ph)=>`<label class="sm mut">${l}<input id="${id}" type="number" inputmode="decimal" step="0.1" min="0" placeholder="${ph||''}"></label>`;
+ dialog(`<h3>Body log · ${esc(c.name)}</h3><div class="bgrid"><label class="sm mut">Date<input type="date" id="bd" value="${today}" max="${today}"></label>${f('bw','Weight (kg)','e.g. 72.5')}${BM.map(([k,l])=>f('bm_'+k,l+(k==='fat'?'':' (cm)'))).join('')}</div>
+ <label class="sm mut" style="display:block;margin-top:10px">Progress photo (optional)<input type="file" id="bp" accept="image/*"></label><p class="xs mut" style="margin:4px 0 0">🔒 Private: only ${c.id===me.id?'you and your coach':esc(c.name)+' and you'} can see the photos.</p>
+ <p id="bmsg" class="xs" style="color:var(--red);margin:6px 0 0"></p><div class="acts"><button class="btn gh" data-n>Cancel</button><button class="btn ok" data-y>Save</button></div>`,(d,close)=>{
+  d.querySelector('[data-n]').onclick=close;
+  d.querySelector('[data-y]').onclick=async e=>{const btn=e.currentTarget;const w=d.querySelector('#bw').value;const m={};BM.forEach(([k])=>{const x=d.querySelector('#bm_'+k).value;if(x)m[k]=+x});const file=d.querySelector('#bp').files[0];
+   if(!w&&!Object.keys(m).length&&!file){d.querySelector('#bmsg').textContent='Enter the weight, a measurement or a photo.';return}
+   btn.disabled=true;btn.textContent='Saving…';const id=uid();let photo=null;
+   try{if(file){const blob=await shrinkImg(file);photo=c.id+'/'+id+'.jpg';const up=await sb.storage.from('progress').upload(photo,blob,{contentType:'image/jpeg'});if(up.error)throw up.error}
+    const row={id,user_id:c.id,day:d.querySelector('#bd').value||today,weight:w?+w:null,m,photo};const {error}=await sb.from('body_logs').insert(row);if(error)throw error;
+    S.body.push({...row,created_at:new Date().toISOString()});ls.set(v47k(),{body:S.body,chk:S.chk});close();render();toast('Saved')}
+   catch(er){btn.disabled=false;btn.textContent='Save';d.querySelector('#bmsg').textContent=navigator.onLine?'Could not save: '+(er.message||er):'You are offline. Connect to save.'}}})}
+async function bodyHistory(c){const L=bList(c.id).slice().reverse();const ph=L.filter(x=>x.photo);const urls={};
+ if(ph.length){try{const {data}=await sb.storage.from('progress').createSignedUrls(ph.map(x=>x.photo),3600);(data||[]).forEach(u=>{if(u&&u.signedUrl)urls[u.path]=u.signedUrl})}catch(e){}}
+ const first=ph[ph.length-1],lastp=ph[0];
+ dialog(`<h3>Body history · ${esc(c.name)}</h3>
+ ${ph.length>1&&urls[first.photo]&&urls[lastp.photo]?`<div class="bcmp"><figure><img src="${esc(urls[first.photo])}" alt="First photo"><figcaption>${esc(fmtD(first.day))}</figcaption></figure><figure><img src="${esc(urls[lastp.photo])}" alt="Latest photo"><figcaption>${esc(fmtD(lastp.day))}</figcaption></figure></div>`:''}
+ <div class="blist">${L.map(x=>`<div class="brow">${x.photo&&urls[x.photo]?`<a href="${esc(urls[x.photo])}" target="_blank" rel="noopener"><img src="${esc(urls[x.photo])}" alt=""></a>`:'<span class="bph">⚖️</span>'}<div class="sp"><b>${esc(fmtD(x.day))}</b>${x.weight!=null?` · ${fmtW(x.weight)} kg`:''}<div class="xs mut">${BM.filter(([k])=>x.m&&x.m[k]).map(([k,l])=>l+' '+x.m[k]+(k==='fat'?'%':'')).join(' · ')}</div></div><button class="sbtn" data-bdel="${esc(x.id)}" aria-label="Delete">🗑</button></div>`).join('')}</div>
+ <div class="acts"><button class="btn gh" data-n>Close</button><button class="btn" data-add>+ Add</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;d.querySelector('[data-add]').onclick=()=>{close();bodyDialog(c)};
+  d.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete?';return}const x=S.body.find(y=>y.id===b.dataset.bdel);if(!x)return;
+   const {error}=await sb.from('body_logs').delete().eq('id',x.id);if(error){toast('Could not delete: '+error.message);return}if(x.photo)sb.storage.from('progress').remove([x.photo]).catch(()=>{});
+   S.body=S.body.filter(y=>y.id!==x.id);ls.set(v47k(),{body:S.body,chk:S.chk});b.closest('.brow').remove();render()})})}
+
+/* streaks + badges */
+function streakOf(id){const ks=[...new Set(wList(id).map(w=>weekStart(w.start)))].sort((a,b)=>b-a);const set=new Set(ks);let k=weekStart(Date.now());if(!set.has(k))k=prevWeek(k);let cur=0;while(set.has(k)){cur++;k=prevWeek(k)}
+ let best=0,run=0,prev=null;ks.slice().reverse().forEach(x=>{run=(prev!=null&&prevWeek(x)===prev)?run+1:1;best=Math.max(best,run);prev=x});return {cur,best:Math.max(best,cur)}}
+const BADGES=[['first','🎯','First workout','Finish your first workout',s=>s.n>=1],['w10','💪','10 workouts','Finish 10 workouts',s=>s.n>=10],['w25','🏋️','25 workouts','Finish 25 workouts',s=>s.n>=25],['w50','🦾','50 workouts','Finish 50 workouts',s=>s.n>=50],['w100','👑','100 workouts','Finish 100 workouts',s=>s.n>=100],
+ ['busy','📅','Busy week','3 workouts in one week',s=>s.maxWeek>=3],['s4','🔥','4-week streak','Train every week for 4 weeks',s=>s.best>=4],['s12','⚡','12-week streak','Train every week for 12 weeks',s=>s.best>=12],
+ ['early','🌅','Early bird','10 workouts before 7 AM',s=>s.early>=10],['v10','🧱','10 tonnes','Lift 10,000 kg in total',s=>s.vol>=1e4],['v100','🏔️','100 tonnes','Lift 100,000 kg in total',s=>s.vol>=1e5],
+ ['pr10','🏆','PR hunter','Set 10 personal bests',s=>s.prs>=10],['chk20','📍','Regular','Check in at the gym 20 times',s=>s.chk>=20]];
+const _bc={};
+function badgeStats(id){const ws=wList(id);const key=ws.length+':'+(ws[0]?ws[0].id:'')+':'+cList(id).length;if(_bc[id]&&_bc[id].key===key)return _bc[id].s;
+ const wk={};let vol=0,early=0,prs=0;for(const w of ws){const k=weekStart(w.start);wk[k]=(wk[k]||0)+1;vol+=wStats(w).vol;if(new Date(w.start).getHours()<7)early++;try{prs+=prsFor(w).length}catch(e){}}
+ const s={n:ws.length,maxWeek:Math.max(0,...Object.values(wk)),best:streakOf(id).best,early,vol,prs,chk:cList(id).length};_bc[id]={key,s};return s}
+const badgesOf=id=>{const s=badgeStats(id);return BADGES.map(b=>({id:b[0],e:b[1],t:b[2],d:b[3],on:!!b[4](s)}))};
+function statusRow(c){const st=streakOf(c.id);const bg=badgesOf(c.id);const n=bg.filter(b=>b.on).length;const vis=visitsMonth(c.id);const it=inToday(c.id);
+ return `<div class="strow"><button class="stc" data-bdg><span class="e">🔥</span><b>${st.cur}</b><span>week streak</span></button><button class="stc" data-bdg><span class="e">🏅</span><b>${n}/${bg.length}</b><span>badges</span></button><button class="stc ${it?'on':''}" data-chk><span class="e">${it?'✅':'📍'}</span><b>${vis}</b><span>${it?'in today':'gym visits'}</span></button></div>`}
+function addHome(v){const c=curClient();if(!c)return;const f=v.firstElementChild;if(!f)return;f.insertAdjacentHTML('afterend',statusRow(c))}
+function badgesDialog(c){const bg=badgesOf(c.id);const st=streakOf(c.id);const n=bg.filter(b=>b.on).length;
+ dialog(`<h3>Badges · ${esc(c.name)}</h3><p class="mut sm" style="margin-top:0">🔥 ${st.cur}-week streak now · best ${st.best} weeks · ${n} of ${bg.length} badges</p>
+ <div class="bdg">${bg.map(b=>`<div class="${b.on?'':'off'}"><span>${b.e}</span><b>${esc(b.t)}</b><i>${b.on?'Earned':esc(b.d)}</i></div>`).join('')}</div>
+ <p class="xs mut">A streak counts every week with at least one workout.</p><div class="acts"><button class="btn" data-n>Close</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close})}
+function badgeCard(c){const bg=badgesOf(c.id);const on=bg.filter(b=>b.on);
+ return `<div class="card"><div class="row"><h3 class="sp">Badges</h3><button class="sbtn" data-bdg>${on.length}/${bg.length} ›</button></div><div class="bdrow">${on.length?on.map(b=>`<span title="${esc(b.t)}">${b.e}</span>`).join(''):'<span class="mut sm" style="font-size:13px">Finish your first workout to earn a badge.</span>'}</div></div>`}
+
+/* gym check-in */
+function ckFromHash(){const m=location.hash.match(/^#checkin-([a-f0-9]+)/i);if(!m)return false;ls.set('eft:ck',m[1]);history.replaceState(null,'',location.pathname+location.search+'#home');return true}
+async function doCheckin(){const k=ls.get('eft:ck',null);if(!k||!sb||!authUser)return;localStorage.removeItem('eft:ck');
+ try{const {data,error}=await sb.rpc('check_in',{key:k});if(error)throw error;
+  if(data==='ok'||data==='already'){const today=isoD(Date.now());if(!inToday(authUser.id))S.chk.push({user_id:authUser.id,day:today,at:new Date().toISOString()});ls.set(v47k(),{body:S.body,chk:S.chk});render();const vm=visitsMonth(authUser.id);
+   dialog(`<div style="font-size:46px">✅</div><h3>${data==='ok'?'Checked in!':'You already checked in today'}</h3><p class="mut">${esc((me&&me.name)||'')} · ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}<br>${vm} gym visit${vm>1?'s':''} this month. Have a great workout!</p><div class="acts"><button class="btn gh" data-n>Close</button><button class="btn" data-y>Start workout</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;d.querySelector('[data-y]').onclick=()=>{close();location.hash='#workout'}})}
+  else toast(data==='bad'?'This QR code is old. Ask the coach for the new one.':'Please sign in first')}
+ catch(e){toast(navigator.onLine?'Check-in failed: '+(e.message||e):'You are offline. Connect to check in.')}}
+function chkInfo(){dialog(`<div style="font-size:40px">📍</div><h3>Check in at the gym</h3><p class="mut">When you reach the gym, open your phone camera and scan the QR code at the entrance. Your visit is saved here.</p><div class="acts"><button class="btn" data-n>OK</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close})}
+function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='qr.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function qrDialog(){let k;try{await loadQR();const {data,error}=await sb.from('checkin_key').select('k').eq('id',1).single();if(error)throw error;k=data.k}catch(e){toast(navigator.onLine?'Could not load the QR code':'You are offline. Connect to see the QR.');return}
+ const mk=k=>{const q=qrcode(0,'M');q.addData(appLink().split('#')[0]+'#checkin-'+k);q.make();return q};let q=mk(k);
+ const svg=()=>q.createSvgTag({cellSize:6,margin:2,scalable:true});
+ dialog(`<h3>Gym check-in QR</h3><p class="mut sm" style="margin-top:0">Download it, print it and stick it at the gym entrance. Members scan it with their phone camera to check in.</p><div class="qrbox" id="qrb">${svg()}</div>
+ <div class="acts"><button class="btn gh" id="qrNew">New code</button><button class="btn gh" data-n>Close</button><button class="btn" id="qrDl">⬇️ Download</button></div>`,(d,close)=>{
+  d.querySelector('[data-n]').onclick=close;
+  d.querySelector('#qrDl').onclick=()=>{const n=q.getModuleCount(),cs=18,m=4,W=(n+m*2)*cs,top=130;const cv=document.createElement('canvas');cv.width=W;cv.height=W+top+110;const x=cv.getContext('2d');
+   x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#0f2236';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))x.fillRect((cc+m)*cs,(r+m)*cs+top,cs,cs);
+   x.textAlign='center';x.font='800 54px Inter, Arial, sans-serif';x.fillText('ELITE FITNESS',W/2,82);x.fillStyle='#e3261b';x.font='700 38px Inter, Arial, sans-serif';x.fillText('Scan to check in',W/2,W+top+50);x.fillStyle='#6e7781';x.font='500 26px Inter, Arial, sans-serif';x.fillText('Open your phone camera and point it here',W/2,W+top+92);
+   const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='elite-fitness-checkin-qr.png';document.body.appendChild(a);a.click();a.remove()};
+  d.querySelector('#qrNew').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Old QR stops. Tap again';return}
+   const nk=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(16).padStart(2,'0')).join('');const {error}=await sb.from('checkin_key').update({k:nk}).eq('id',1);if(error){toast('Could not change: '+error.message);return}
+   q=mk(nk);d.querySelector('#qrb').innerHTML=svg();b.textContent='New code';delete b.dataset.sure;toast('New QR ready. Download and print it again.')}})}
+function attendCard(){const today=isoD(Date.now());const t=(S.chk||[]).filter(x=>x.day===today).sort((a,b)=>a.at<b.at?-1:1);const mon=(S.chk||[]).filter(x=>String(x.day).startsWith(monthKey())).length;
+ return `<div class="card"><div class="row"><h3 class="sp">Attendance</h3><button class="sbtn" id="qrB">📷 Gym QR</button></div><div class="xs mut" style="margin:2px 0 8px">Today ${t.length} · this month ${mon} visits</div>${t.length?`<div class="chkl">${t.map(x=>{const c=S.clients[x.user_id];return `<span>${esc(c?c.name:'Member')} <i>${new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</i></span>`}).join('')}</div>`:'<p class="mut sm" style="margin:0">No check-ins yet today. Put the QR at the entrance so members can scan it.</p>'}</div>`}
+
+/* WhatsApp receipt + renewal reminder */
+function waTo(ph,t){window.open('https://wa.me/'+String(ph||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t),'_blank')}
+function receiptText(cid){const c=S.clients[cid],s=S.subs[cid]||{};const g=S.gym||{};const P=PLANS[s.plan]||['Plan'];const no='EF-'+String(s.start_date||'').replace(/-/g,'')+'-'+String(cid).replace(/\W/g,'').slice(-4).toUpperCase();
+ return `*${g.name||'Elite Fitness'} · Payment receipt*\nReceipt no: ${no}\nName: ${c.name}\nPlan: ${P[0]}\n${s.amount?'Amount paid: ₹'+(+s.amount).toLocaleString('en-IN')+' ('+(s.payment_mode||'cash')+')\n':''}Valid: ${fmtD(s.start_date)}${s.plan==='lifetime'?' · lifetime':' to '+fmtD(s.end_date)}\n\nThank you! Train like elite 💪\nApp: ${appLink()}`}
+function remindText(cid){const c=S.clients[cid],s=S.subs[cid]||{};const i=subInfo(cid);const g=S.gym||{};const P=prices();const pl=s.plan&&PLANS[s.plan]&&!['trial','lifetime'].includes(s.plan)?s.plan:'monthly';
+ const when=i.state==='due'?`ends on ${fmtD(s.end_date)}`:i.state==='expired'?`ended on ${fmtD(s.end_date)}`:'is not active yet';
+ return `Hello ${c.name}, your ${g.name||'Elite Fitness'} membership ${when}.\nPlease renew at the gym to keep your workout and diet plans active in the app.\n\n${PLANS[pl][0]}: ₹${(+P[pl]||0).toLocaleString('en-IN')}\n\nThank you,\nCoach ${(me&&me.name)||''}`}
+function receiptDialog(cid){const c=S.clients[cid];const t=receiptText(cid);
+ dialog(`<div style="font-size:30px">🧾</div><h3>Send receipt to ${esc(c.name)}?</h3><pre class="rcpt">${esc(t)}</pre><div class="acts"><button class="btn gh" data-n>Skip</button><button class="btn ok" data-y>Send on WhatsApp</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;d.querySelector('[data-y]').onclick=()=>{waTo(c.phone,t);close()}})}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 (function(){
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
