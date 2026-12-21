@@ -581,6 +581,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 .splan{margin:2px 0}.spl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.spl label{cursor:pointer}.spl input{position:absolute;opacity:0}.spl span{display:flex;flex-direction:column;padding:9px 11px;border-radius:12px;border:1.5px solid rgba(15,34,54,.12);background:#fff}.spl span b{font-size:13px}.spl span em{font-style:normal;font-size:12px;color:#5b6b7c}.spl input:checked+span{border-color:#1f3b57;background:#eef4fb;box-shadow:0 0 0 2px rgba(59,127,196,.18)}
 .fstep{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#eef4fb,#fff);border:1.5px solid rgba(59,127,196,.35)}.fsi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#1f3b57;flex:none}
 .fneed{border:1.5px solid rgba(232,194,122,.7)}.fneed .clm{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(15,34,54,.07)}
+
+/* v63 password reset page */
+body.resetting>*:not(#rsScr):not(#toast):not(.toast){visibility:hidden!important}
+#rsScr{position:fixed;inset:0;z-index:9999;background:var(--bg,#f4f6fa);display:grid;place-items:center;padding:20px;overflow:auto}
+.rsbox{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:28px 24px;box-shadow:0 30px 60px -30px rgba(15,34,54,.35);text-align:center}
+.rsbox h2{margin:8px 0 4px}.rslogo{width:84px;display:block;margin:0 auto}.rsbox form{display:grid;gap:10px;margin-top:14px;text-align:left}.rsshow{display:flex;gap:8px;align-items:center;justify-content:flex-start}.rsshow input{width:18px!important;height:18px!important;margin:0;padding:0;flex:none}
+
+/* v63 shop: quick buy + two pay buttons */
+.mitem [data-buy]{cursor:pointer}
+.paybtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.paybtns.one{grid-template-columns:1fr}
+.paybtns .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:18px;height:auto;line-height:1.2}
+.paybtns .btn span{font-size:24px}.paybtns .btn b{font-size:16px}.paybtns .btn small{font-size:11.5px;opacity:.85;font-weight:600}
+.paybtns .btn.cashb{background:linear-gradient(135deg,#1f9d55,#167a42)!important;background-image:linear-gradient(135deg,#1f9d55,#167a42)!important;color:#fff;animation:none}.paybtns .btn.onb{background:linear-gradient(135deg,#1f3b57,#3b7fc4)!important;background-image:linear-gradient(135deg,#1f3b57,#3b7fc4)!important;color:#fff;animation:none}
+.qbuy{text-align:center}.qbe{font-size:52px;line-height:1}.qty.big{display:inline-flex;align-items:center;gap:10px}.qty.big button{width:44px;height:44px;font-size:24px;border-radius:50%;border:0;background:#eef2f7;color:#0f2236;font-weight:700}.qty.big b{font-size:20px;min-width:30px;display:inline-block;text-align:center}
 </style>
 </head>
 <body>
@@ -1319,13 +1333,30 @@ async function startUser(user){if(authUser&&authUser.id===user.id)return;authUse
  const ex0=ls.get('eft:extra',null);if(ex0){S.ann=ex0.ann||[];S.greet=ex0.greet||[]}await loadExtras();
  {const v7=ls.get(v47k(),null);if(v7){S.body=v7.body||[];S.chk=v7.chk||[]}}S.bodyL=0;await loadClaims();{const sh=ls.get(shopKey(),null);if(sh){S.menu=sh.menu||[];S.orders=sh.orders||[]}}await loadShop();{const fc=ls.get(faceKey(),null);if(fc){S.face=fc.face||{};S.att=fc.att||[];S.devs=fc.devs||[]}}await loadFace();
  if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();setTimeout(popAnnouncements,900)}
+
+/* v63: password reset opens a full-screen page. The app stays hidden behind it until the new password is saved. */
+let resetOn=false;
+function resetScreen(){if(resetOn)return;resetOn=true;document.body.classList.add('resetting');const el=document.createElement('div');el.id='rsScr';
+ el.innerHTML=`<div class="rsbox"><img src="logo.png" alt="Elite Fitness" class="rslogo"><h2>Set a new password</h2><p class="mut sm">Choose a new password for your account. You stay signed in after saving.</p>
+ <form id="rsF"><input type="password" id="rsP1" placeholder="New password (6+ characters)" minlength="6" autocomplete="new-password" required><input type="password" id="rsP2" placeholder="Type it again" minlength="6" autocomplete="new-password" required>
+ <label class="xs mut rsshow"><input type="checkbox" id="rsSh"> Show password</label><p class="xs" id="rsM" style="color:var(--red);min-height:16px;margin:4px 0"></p>
+ <button class="btn" id="rsGo" style="width:100%">Save new password</button></form><button class="lnk xs" id="rsX" style="margin-top:12px">Cancel and sign out</button></div>`;
+ document.body.appendChild(el);const m=el.querySelector('#rsM');
+ el.querySelector('#rsSh').onchange=e=>{el.querySelectorAll('#rsP1,#rsP2').forEach(i=>i.type=e.target.checked?'text':'password')};
+ el.querySelector('#rsX').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.hash='';location.reload()};
+ el.querySelector('#rsF').onsubmit=async e=>{e.preventDefault();const a=el.querySelector('#rsP1').value,b=el.querySelector('#rsP2').value;
+  if(a.length<6){m.textContent='Use at least 6 characters.';return}if(a!==b){m.textContent='The two passwords do not match.';return}
+  const btn=el.querySelector('#rsGo');btn.disabled=true;btn.textContent='Saving…';const {error}=await sb.auth.updateUser({password:a});
+  if(error){btn.disabled=false;btn.textContent='Save new password';m.textContent=error.message;return}
+  el.remove();document.body.classList.remove('resetting');resetOn=false;history.replaceState(null,'',location.pathname+'#home');render();toast('✅ Password updated')}}
+if(/type=recovery/.test(location.hash))document.body.classList.add('resetting');
 async function boot(){
  fetch('foods.json').then(r=>r.json()).then(j=>{S.foods=j.foods||[];S.supps=j.supplements||[];S.fMap={};S.foods.forEach(f=>S.fMap[f[0].toLowerCase()]=f)}).catch(()=>{});
  try{const r=await fetch('exercises.json');S.ex=await r.json();S.ex.sort((a,b)=>a.n.localeCompare(b.n));S.ex.forEach(x=>S.exMap[x.id]=x)}catch(e){$('#view').innerHTML='<p class="empty">Could not load the exercise library. Reload the page.</p>';return}
  if(!CFG.url||!CFG.anonKey||!window.supabase){render();return}
  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  sb.auth.onAuthStateChange((ev,session)=>{
-  if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>promptBox('Choose a new password','',async p=>{const {error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Password updated')},'New password (6+ characters)'),300)}
+  if(ev==='PASSWORD_RECOVERY')resetScreen();
   if(session&&session.user)setTimeout(()=>startUser(session.user),0);
   else if(ev==='SIGNED_OUT'){authUser=null;render()}});
  const {data}=await sb.auth.getSession();if(data&&data.session)startUser(data.session.user);else render();
@@ -1573,14 +1604,14 @@ async function loadShop(){if(!sb)return;try{const fresh=Date.now()-(ls.get('eft:
 const pendingN=()=>(S.orders||[]).filter(o=>o.status==='pending').length;
 
 function cartInfo(){const c=cart();const items=Object.entries(c).map(([id,q])=>{const m=S.menu.find(x=>x.id===id);return m&&m.active&&q>0?{id,n:m.name,p:+m.price,q,c:m.cat}:null}).filter(Boolean);return {items,n:items.reduce((t,i)=>t+i.q,0),total:items.reduce((t,i)=>t+i.q*i.p,0)}}
-function itemCard(m){const q=cart()[m.id]||0;return `<div class="mitem ${q?'in':''}"><span class="mem">${esc(m.emoji||'🛒')}</span><div class="sp"><b>${esc(m.name)}</b>${m.info?`<div class="xs mut">${esc(m.info)}</div>`:''}<div class="mpr">${rs(m.price)}</div></div>
+function itemCard(m){const q=cart()[m.id]||0;return `<div class="mitem ${q?'in':''}"><span class="mem" data-buy="${m.id}">${esc(m.emoji||'🛒')}</span><div class="sp" data-buy="${m.id}" role="button" tabindex="0"><b>${esc(m.name)}</b>${m.info?`<div class="xs mut">${esc(m.info)}</div>`:''}<div class="mpr">${rs(m.price)}</div></div>
  ${q?`<div class="qty"><button data-dec="${m.id}" aria-label="Less">−</button><b>${q}</b><button data-inc="${m.id}" aria-label="More">+</button></div>`:`<button class="sbtn ok add" data-inc="${m.id}">${m.cat==='recovery'?'+ Book':'+ Add'}</button>`}</div>`}
 function orderCard(o,forCoach){const c=S.clients[o.user_id]||{};const st={pending:['⏳ Pending','pend'],done:['✅ Done','done'],cancelled:['✕ Cancelled','canc']}[o.status]||[o.status,''];
  return `<div class="card ocard ${st[1]}"><div class="row"><div class="sp"><b class="ono">${ordNo(o)}</b>${forCoach?` · <b>${esc(c.name||'Member')}</b>`:''}<div class="xs mut">${esc(new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}${forCoach&&c.phone?' · <a href="tel:'+esc(c.phone)+'" class="lnk">📞 '+esc(fmtPhone(c.phone))+'</a>':''}</div></div><span class="ost ${st[1]}">${st[0]}</span></div>
  <div class="olines">${(o.items||[]).map(i=>`<div><span class="oq">${i.q}×</span><span class="sp">${esc(i.n)}</span><span>${rs(i.p*i.q)}</span></div>`).join('')}</div>
  ${o.slot?`<div class="xs onote slot">🗓 ${esc(new Date(o.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</div>`:''}${o.note?`<div class="xs onote">📝 ${esc(o.note)}</div>`:''}
  <div class="row otot"><span class="sp mut sm">Total · ${o.pay==='upi'?(o.paid_at?'<b class="opaid">✓ Paid by UPI</b>':'📲 UPI'+(o.status==='pending'?(forCoach?' (not paid yet)':' · not paid yet'):'')):'pay at counter'}</span><b>${rs(o.total)}</b></div>
- <div class="oacts">${forCoach?(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel</button><button class="btn ok" data-odone="${o.id}">✓ Mark done & send invoice</button>`:o.status==='done'?`<button class="sbtn" data-oinv="${o.id}">📄 Invoice / send again</button>`:''):(o.status==='pending'?`${o.pay==='upi'&&!o.paid_at?`<button class="sbtn ok" data-opay="${o.id}">💳 Pay now</button>`:''}<button class="sbtn" data-ocan="${o.id}">Cancel order</button>`:o.invoice_url?`<a class="sbtn" href="${esc(o.invoice_url)}" target="_blank" rel="noopener">📄 Invoice</a>`:'')}</div></div>`}
+ <div class="oacts">${forCoach?(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel</button><button class="btn ok" data-odone="${o.id}">${o.pay==='upi'&&o.paid_at?'✓ Mark done & send invoice':'✓ Cash received · done'}</button>`:o.status==='done'?`<button class="sbtn" data-oinv="${o.id}">📄 Invoice / send again</button>`:''):(o.status==='pending'?`${o.pay==='upi'&&!o.paid_at?`<button class="sbtn ok" data-opay="${o.id}">💳 Pay now</button>`:''}<button class="sbtn" data-ocan="${o.id}">Cancel order</button>`:o.invoice_url?`<a class="sbtn" href="${esc(o.invoice_url)}" target="_blank" rel="noopener">📄 Invoice</a>`:'')}</div></div>`}
 
 function viewShop(v){if(coach)return viewOrders(v);const mine=(S.orders||[]).filter(o=>o.user_id===me.id);
  const draw=()=>{const ci=cartInfo();const list=shopSeg==='mine'?null:menuOn(shopSeg);
@@ -1592,6 +1623,7 @@ function viewShop(v){if(coach)return viewOrders(v);const mine=(S.orders||[]).fil
   v.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{shopSeg=b.dataset.sg;draw()});
   v.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const id=b.dataset.inc||b.dataset.dec;const c=cart();c[id]=Math.max(0,Math.min(20,(c[id]||0)+(b.dataset.inc?1:-1)));if(!c[id])delete c[id];setCart(c);draw()});
   v.querySelectorAll('[data-ocan]').forEach(b=>b.onclick=()=>cancelOrder(b.dataset.ocan,b));
+  v.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>quickBuy(b.dataset.buy));
   const g=v.querySelector('#cgo');if(g)g.onclick=reviewOrder};
  draw()}
 function reviewOrder(){const ci=cartInfo();if(!ci.n)return;
@@ -1599,18 +1631,30 @@ function reviewOrder(){const ci=cartInfo();if(!ci.n)return;
  <div class="row otot"><span class="sp"><b>Total</b></span><b style="font-size:20px">${rs(ci.total)}</b></div>
  ${ci.items.some(i=>i.c==='recovery')?`<label class="sm mut">Preferred date & time for your recovery session<input type="datetime-local" id="oslot" min="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"></label>`:''}
  <label class="sm mut">Note for the counter (optional)<input id="onote" maxlength="140" placeholder="e.g. less sugar, chocolate flavour, after workout"></label>
- <div class="paych"><label><input type="radio" name="opay" value="counter" checked> 💵 Pay at the counter</label>${S.gym&&S.gym.upi?'<label><input type="radio" name="opay" value="upi"> 📲 Pay now with UPI</label>':''}</div>
- <p class="xs mut" style="margin:6px 0 0">You get a PDF invoice on WhatsApp once the order is done.</p>
- <div class="acts"><button class="btn gh" data-n>Back</button><button class="btn ok" data-y>Place order</button></div>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;
-  d.querySelector('[data-y]').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Placing…';
-   const sl=d.querySelector('#oslot');if(sl&&!sl.value){b.disabled=false;b.textContent='Place order';toast('Pick a date and time for your session');sl.focus();return}
-   const pay=(d.querySelector('input[name=opay]:checked')||{}).value||'counter';
-   const row={user_id:me.id,items:ci.items.map(({c,...x})=>x),total:ci.total,note:d.querySelector('#onote').value.trim()||null,pay,slot:sl&&sl.value?new Date(sl.value).toISOString():null};
-   const {data,error}=await sb.from('orders').insert(row).select().single();
-   if(error){b.disabled=false;b.textContent='Place order';toast(navigator.onLine?'Could not place: '+error.message:'You are offline. Connect to order.');return}
-   S.orders.unshift(data);setCart({});ls.set(shopKey(),{menu:S.menu,orders:S.orders});close();shopSeg='mine';render();
-   const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;const it=upiP?await payIntent('order',null,data.id):null;const amt=it?it.amount:data.total;
-   dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Scan the QR or open your UPI app to pay '+(it?'exactly ':'')+rs2(amt)+'.':'Pay '+rs(data.total)+' at the gym counter.'} You get a notification when it's ready.</p>${upiP?upiBox({a:amt,n:ordNo(data),auto:!!it}):''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Pay later':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2;if(upiP){drawQRs(d2);if(it)watchIntent(it.id,d2,()=>{c2();data.paid_at=new Date().toISOString();const o=S.orders.find(x=>x.id===data.id);if(o)o.paid_at=data.paid_at;render();paidCelebrate('Payment received for '+ordNo(data))})}})}})}
+ <p class="xs mut" style="margin:8px 0 0">Your PDF invoice comes by email once it's paid.</p>
+ ${payBtns(ci.total)}<button class="btn gh" data-n style="width:100%;margin-top:8px">Back</button>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;
+  d.querySelectorAll('[data-opay]').forEach(b=>b.onclick=()=>{const sl=d.querySelector('#oslot');if(sl&&!sl.value){toast('Pick a date and time for your session');sl.focus();return}
+   placeOrder(ci.items,b.dataset.opay,d.querySelector('#onote').value.trim(),sl&&sl.value,b,()=>{setCart({});close()})})})}
+/* v63: two clear choices, cash at the counter or pay online now */
+function payBtns(total){const up=S.gym&&S.gym.upi;return `<div class="paybtns ${up?'':'one'}"><button class="btn cashb" data-opay="counter"><span>💵</span><b>Pay cash</b><small>at the counter · ${rs(total)}</small></button>${up?`<button class="btn onb" data-opay="upi"><span>📲</span><b>Pay online</b><small>UPI now · ${rs(total)}</small></button>`:''}</div>`}
+function quickBuy(id){const m=(S.menu||[]).find(x=>x.id===id);if(!m)return;let q=1;const rec=m.cat==='recovery';
+ dialog(`<div class="qbuy"><div class="qbe">${esc(m.emoji||'🛒')}</div><h3 style="margin:6px 0 2px">${esc(m.name)}</h3>${m.info?`<p class="xs mut" style="margin:0">${esc(m.info)}</p>`:''}<div class="mpr" style="font-size:18px;margin:6px 0">${rs(m.price)}${rec?' per session':' each'}</div>
+ <div class="row" style="justify-content:center;gap:14px;margin:8px 0"><div class="qty big"><button data-q="-1" aria-label="Less">−</button><b id="qbq">1</b><button data-q="1" aria-label="More">+</button></div></div>
+ <div class="row otot"><span class="sp"><b>Total</b></span><b style="font-size:22px" id="qbt">${rs(m.price)}</b></div></div>
+ ${rec?`<label class="sm mut">Preferred date & time<input type="datetime-local" id="oslot" min="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"></label>`:''}
+ <label class="sm mut">Note (optional)<input id="onote" maxlength="140" placeholder="e.g. less sugar, chilled"></label>
+ <div id="qbb">${payBtns(m.price)}</div><button class="btn gh" data-n style="width:100%;margin-top:8px">Close</button>`,(d,close)=>{d.querySelector('[data-n]').onclick=close;
+  const bind=()=>d.querySelectorAll('[data-opay]').forEach(b=>b.onclick=()=>{const sl=d.querySelector('#oslot');if(sl&&!sl.value){toast('Pick a date and time for your session');sl.focus();return}
+   placeOrder([{id:m.id,n:m.name,p:+m.price,q}],b.dataset.opay,d.querySelector('#onote').value.trim(),sl&&sl.value,b,close)});
+  d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,Math.min(20,q+(+b.dataset.q)));d.querySelector('#qbq').textContent=q;d.querySelector('#qbt').textContent=rs(q*m.price);d.querySelector('#qbb').innerHTML=payBtns(q*m.price);bind()});bind()})}
+async function placeOrder(items,pay,note,slot,b,done){if(b){b.disabled=true;const t=b.querySelector('b');if(t)t.textContent='Placing…'}
+ const total=items.reduce((t,i)=>t+i.p*i.q,0);
+ const row={user_id:me.id,items:items.map(({c,...x})=>x),total,note:note||null,pay,slot:slot?new Date(slot).toISOString():null};
+ const {data,error}=await sb.from('orders').insert(row).select().single();
+ if(error){if(b){b.disabled=false;const t=b.querySelector('b');if(t)t.textContent=pay==='upi'?'Pay online':'Pay cash'}toast(navigator.onLine?'Could not place: '+error.message:'You are offline. Connect to order.');return}
+ S.orders.unshift(data);ls.set(shopKey(),{menu:S.menu,orders:S.orders});done&&done();shopSeg='mine';render();
+ const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;const it=upiP?await payIntent('order',null,data.id):null;const amt=it?it.amount:data.total;
+ dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Pay '+(it?'exactly ':'')+rs2(amt)+' now. It confirms by itself and your invoice comes by email.':'Pay '+rs(data.total)+' in cash at the counter. Your invoice comes by email once the coach marks it paid.'}</p>${upiP?upiBox({a:amt,n:ordNo(data),auto:!!it}):''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Pay later':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2;if(upiP){drawQRs(d2);if(it)watchIntent(it.id,d2,()=>{c2();data.paid_at=new Date().toISOString();const o=S.orders.find(x=>x.id===data.id);if(o)o.paid_at=data.paid_at;render();paidCelebrate('Payment received for '+ordNo(data)+'. Invoice sent by email.')})}})}
 async function cancelOrder(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
  const {error}=await sb.from('orders').update({status:'cancelled'}).eq('id',id);if(error){toast('Could not cancel: '+error.message);return}const o=S.orders.find(x=>x.id===id);if(o)o.status='cancelled';ls.set(shopKey(),{menu:S.menu,orders:S.orders});render();toast('Order cancelled')}
 
