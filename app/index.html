@@ -560,6 +560,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-sh
 .kgo>div:active{transform:scale(.97)}
 .lk:hover .mut{color:var(--sky)}
 #cl>.empty{grid-column:1/-1}
+.autow{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#1f7a4d;margin-top:4px}.autow i{width:9px;height:9px;border-radius:50%;background:#22a565;box-shadow:0 0 0 0 rgba(34,165,101,.6);animation:apulse 1.6s infinite}
+@keyframes apulse{70%{box-shadow:0 0 0 8px rgba(34,165,101,0)}100%{box-shadow:0 0 0 0 rgba(34,165,101,0)}}
+.paidok{text-align:center;padding:6px 0}.paidok .pk{width:68px;height:68px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#fff;background:linear-gradient(135deg,#22a565,#128c4e);box-shadow:0 12px 30px -10px rgba(34,165,101,.7);animation:pkpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pkpop{from{transform:scale(.3);opacity:0}}
+.smst{display:inline-block;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#f2f4f8;color:#5b6b7c}.smst.on{background:#e5f6ec;color:#1f7a4d}
+.smsteps{margin:0 0 10px;padding-left:20px;display:grid;gap:5px}.smurl{display:flex;gap:8px;align-items:center;background:#f2f4f8;border-radius:12px;padding:8px 8px 8px 10px}.smurl code{flex:1;font-size:11px;word-break:break-all;color:#0f2236}
+.smrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(15,34,54,.07);font-size:13px}.smrow b{font-size:12px;color:#a35b00}.smrow b.ok{color:#1f7a4d}.opaid{color:#1f7a4d}
 </style>
 </head>
 <body>
@@ -1067,7 +1074,7 @@ async function savePushSub(quiet){try{const reg=await navigator.serviceWorker.re
 async function enablePush(){if(!pushOK())return toast('This browser does not support notifications');
  const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for this app.');render();return}
  if(await savePushSub(false)){toast('🔔 Notifications are on');render()}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bdg]');if(b&&b.closest('#view')){badgesDialog(curClient()||me);return}const pb=e.target.closest('[data-pay]');if(pb){payDialog();return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bdg]');if(b&&b.closest('#view')){badgesDialog(curClient()||me);return}const pb=e.target.closest('[data-pay]');if(pb){payDialog();return}const op=e.target.closest('[data-opay]');if(op){orderPay(op.dataset.opay);return}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(t&&t.closest('#view')){location.hash='#'+t.dataset.nav}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest&&e.target.closest('[data-nav],[data-cf2]');if(t)t.click()}});
 function pushCardHTML(){if(!authUser||!sb)return '';const iosNeedsInstall=isIOS()&&!isStandalone();
@@ -1186,7 +1193,7 @@ function inviteDialog(){dialog(`<div style="font-size:28px">📲</div><h3>Invite
  d.querySelector('#ivp').addEventListener('input',()=>d.querySelector('#ivm').textContent='');d.querySelector('[data-n]').onclick=close;d.querySelector('#ivg').onclick=()=>gymDialog(true);
  d.querySelector('[data-y]').onclick=()=>{const ph=normPhone(d.querySelector('#ivp').value);if(!ph){d.querySelector('#ivm').textContent='Enter a valid mobile number (10 digits starting 6-9, or +country code).';return}
   const ex=Object.values(S.clients).find(c=>c.phone===ph);if(ex)toast(ex.name+' already has an account');
-  window.open('https://wa.me/'+ph.slice(1)+'?text='+encodeURIComponent(t.value),'_blank');close()}})}
+  window.open('https://wa.me/'+ph.slice(1)+'?text='+encodeURIComponent(waSafe(t.value)),'_blank');close()}})}
 function gymDialog(back){const g=S.gym||{};const f=(id,l,v,ph,ta)=>`<label class="sm mut">${l}${ta?`<textarea id="${id}" rows="3" style="width:100%;font:inherit" placeholder="${esc(ph)}">${esc(v||'')}</textarea>`:`<input id="${id}" value="${esc(v||'')}" placeholder="${esc(ph)}" maxlength="200">`}</label>`;
  dialog(`<h3>Gym details</h3><p class="mut sm">Shown to your clients in the app and added to every WhatsApp invite.</p><div style="display:grid;gap:8px;max-height:60vh;overflow:auto">
  ${f('gn','Gym name',g.name,'Elite Fitness')}${f('ga','Address',g.address,'Street, area, city',1)}${f('gt','Timings',g.timings,'Mon-Sat 5 AM - 10 PM')}${f('gp','Gym phone',g.phone,'+91 98765 43210')}${f('gm','Google Maps link',g.map_url,'https://maps.app.goo.gl/...')}${f('gf','Plans & fees',g.fees,'Monthly ₹1500, Quarterly ₹4000 ...',1)}${f('go','Extra note',g.note,'Bring a towel and water bottle',1)}<label class="sm mut">Services on the website (one per line: Name - short line)<textarea id="gs" rows="5" style="width:100%;font:inherit" placeholder="Weight loss - Fat loss plans with diet and cardio">${esc((g.services||[]).map(x=>x.t+(x.d?' - '+x.d:'')).join('\n'))}</textarea></label><b class="sm" style="margin-top:6px">Social media (shown on the login page)</b>${f('gi','Instagram',g.instagram,'@elitefitness or full link')}${f('gfb','Facebook',g.facebook,'page name or full link')}${f('gy','YouTube',g.youtube,'@channel or full link')}${f('gw','WhatsApp number',g.whatsapp,'98765 43210')}${f('ge','Owner email (email icon)',g.email,'you@gmail.com')}<b class="sm" style="margin-top:6px">Online payments</b>${f('gu','Your UPI ID (clients pay here)',g.upi,'e.g. elitefitness@ybl')}<b class="sm" style="margin-top:6px">Plan prices in ₹ (shown when a plan ends)</b>${Object.keys(PLANS).filter(k=>k!=='trial').map(k=>`<label class="sm mut">${PLANS[k][0]}<input id="pr_${k}" type="number" inputmode="numeric" min="0" value="${esc(prices()[k]??'')}" placeholder="leave empty to hide"></label>`).join('')}</div>
@@ -1255,9 +1262,10 @@ function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=
  <div class="stats sgo"><button data-go="all"><b>${cs.length}</b><span>Clients ›</span></button><button data-go="ok"><b>${paid}</b><span>Active ›</span></button><button data-go="unpaid"><b>${cs.length-paid}</b><span>Unpaid ›</span></button></div></div>
  ${gymCard()}
  <div class="card"><div class="row"><h3 class="sp">Gym details</h3><button class="sbtn" id="gym3">🏋️ Edit</button></div><p class="mut sm" style="margin:6px 0 0">Address, timings, prices, services and social links. Shown in the app, in WhatsApp invites and on the website.</p></div>
+ <div class="card"><div class="row"><h3 class="sp">⚡ UPI auto-confirm</h3><button class="sbtn" id="smsb">Set up</button></div><p class="mut sm" style="margin:6px 0 0">Unlock plans and orders automatically when the bank SMS for a UPI payment arrives. Free, no gateway.</p></div>
  <div class="card"><div class="row"><h3 class="sp">Website photos</h3><button class="sbtn" id="sld">🖼️ Manage</button></div><p class="mut sm" style="margin:6px 0 0">Testimonials, achievements and gym photos shown as a slider on theelitefit.in.</p></div>
  <div class="card row ydata"><div class="sp"><b class="sm">Your data</b><div class="xs mut" id="psync"></div></div><button class="sbtn" id="syn">🔄 Sync</button></div>`;
- bindMe();$('#gym3').onclick=()=>gymDialog(false);v.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cf=x.dataset.go;cq='';location.hash='#clients'});$('#sld').onclick=slidesDialog;
+ bindMe();$('#gym3').onclick=()=>gymDialog(false);v.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cf=x.dataset.go;cq='';location.hash='#clients'});$('#sld').onclick=slidesDialog;$('#smsb').onclick=smsDialog;
  $('#psync').textContent=S.sync==='Train like elite'?'✓ Saved and synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()}}
 function viewProfile(v){const ws=wList(me.id);
  v.innerHTML=`${meCard(false)}
@@ -1374,10 +1382,11 @@ const payPlans=()=>{const P=prices();return Object.keys(PLANS).filter(k=>k!=='tr
 const myClaim=()=>(S.claims||[]).find(x=>x.user_id===(me&&me.id)&&x.status==='pending');
 async function loadClaims(){if(!sb)return;try{const r=await fetchAll('pay_claims');S.claims=(r||[]).filter(x=>x.status==='pending')}catch(e){}}
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='qr.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-function upiQS(p){const g=S.gym||{};return new URLSearchParams({pa:g.upi,pn:g.name||'Elite Fitness',am:String(p.a),cu:'INR',tn:((g.name||'Elite Fitness')+' '+p.n+' - '+((me&&me.name)||'')).slice(0,60)}).toString().replace(/\+/g,'%20').replace(/%40/g,'@')}
+const amS=a=>(+a%1?(+a).toFixed(2):String(+a));const rs2=a=>'₹'+(+a).toLocaleString('en-IN',{minimumFractionDigits:+a%1?2:0,maximumFractionDigits:2});
+function upiQS(p){const g=S.gym||{};return new URLSearchParams({pa:g.upi,pn:g.name||'Elite Fitness',am:amS(p.a),cu:'INR',tn:((g.name||'Elite Fitness')+' '+p.n+' - '+((me&&me.name)||'')).slice(0,60)}).toString().replace(/\+/g,'%20').replace(/%40/g,'@')}
 const UPIAPPS=[['GPay','tez://upi/pay?','gp'],['PhonePe','phonepe://pay?','pp'],['Paytm','paytmmp://pay?','pt'],['Other UPI app','upi://pay?','ot']];
 function upiBox(p){const g=S.gym||{};const qs=upiQS(p);
- return `<div class="upibox"><div class="qrw"><div class="qr" data-qr="${esc('upi://pay?'+qs)}"><span class="mut xs">Loading QR…</span></div><div class="qrt"><b>Scan & pay ${rs(p.a)}</b><span>The amount is filled in for <b>${esc(p.n)}</b>. Scan with any UPI app.</span><span class="xs mut">UPI ID: <b>${esc(g.upi)}</b> <button class="lnk cpupi" type="button">Copy</button></span></div></div>
+ return `<div class="upibox"><div class="qrw"><div class="qr" data-qr="${esc('upi://pay?'+qs)}"><span class="mut xs">Loading QR…</span></div><div class="qrt"><b>Scan & pay ${rs2(p.a)}</b><span>The amount is filled in for <b>${esc(p.n)}</b>. Scan with any UPI app.</span>${p.auto?`<span class="autow" data-autow><i></i>Waiting for payment… unlocks automatically</span>`:''}<span class="xs mut">UPI ID: <b>${esc(g.upi)}</b> <button class="lnk cpupi" type="button">Copy</button></span></div></div>
  ${isMob()?`<div class="xs mut" style="margin:10px 0 6px">Or pay from an app on this phone:</div><div class="uapps">${UPIAPPS.map(([n,sch,k])=>`<a class="uapp ${k}" href="${esc(sch+qs)}">${n}</a>`).join('')}</div>`:''}</div>`}
 async function drawQRs(root){try{await loadQR()}catch(e){return}root.querySelectorAll('[data-qr]').forEach(el=>{const q=qrcode(0,'M');q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})});
  root.querySelectorAll('.cpupi').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText((S.gym||{}).upi||'');toast('UPI ID copied')})}
@@ -1388,13 +1397,15 @@ function payDialog(){const g=S.gym||{};if(!g.upi){toast('Online payment is not s
  dialog(`<div style="font-size:30px">💳</div><h3>Pay with UPI</h3><p class="mut sm" style="margin-top:0">Choose your plan, then scan the QR or open your UPI app. The amount is filled in for you.</p>
  <div class="pplans">${L.map(p=>`<button data-pp="${p.k}" class="${p.k===sel.k?'on':''}"><b>${esc(p.n)}</b><span>${p.m?p.m+' month'+(p.m>1?'s':''):'Never expires'}</span><em>₹${p.a.toLocaleString('en-IN')}</em></button>`).join('')}</div>
  <div id="pgo"></div>
- <div class="paid2"><b class="sm">Already paid?</b><input id="pref" placeholder="UPI reference number (optional)" inputmode="numeric" maxlength="30"><button class="btn ok" id="pdone">✓ I have paid</button><p class="xs mut" style="margin:0">Coach Saif checks the payment and unlocks your plan.</p></div>
+ <div class="paid2"><b class="sm">Already paid?</b><input id="pref" placeholder="UPI reference number (optional)" inputmode="numeric" maxlength="30"><button class="btn ok" id="pdone">✓ I have paid</button><p class="xs mut" style="margin:0">Only if it does not unlock in 5 minutes. Coach Saif then checks it.</p></div>
  <div class="acts"><button class="btn gh" data-n>Close</button></div>`,(d,close)=>{
-  const draw=()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.classList.toggle('on',b.dataset.pp===sel.k));
-   d.querySelector('#pgo').innerHTML=upiBox(sel);drawQRs(d)};
+  let w=null;const draw=async()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.classList.toggle('on',b.dataset.pp===sel.k));const k=sel.k;
+   const pg=d.querySelector('#pgo');pg.innerHTML='<p class="xs mut">Preparing QR…</p>';if(w)w.stop();const it=await payIntent('sub',k);if(sel.k!==k||!d.isConnected)return;
+   pg.innerHTML=upiBox(it?{...sel,a:it.amount,auto:1}:sel)+(it?`<p class="xs mut" style="margin:6px 2px 0">Please pay the exact amount <b>${rs2(it.amount)}</b>. The small paise help us find your payment and unlock your plan automatically.</p>`:'');drawQRs(d);
+   if(it)w=watchIntent(it.id,d,async()=>{close();try{await loadAll();await loadClaims()}catch(e){}render();paidCelebrate('Payment received! '+sel.n+' plan is active.')})};
   d.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{sel=L.find(p=>p.k===b.dataset.pp);draw()});draw();
   d.querySelector('[data-n]').onclick=close;
-  d.querySelector('#pdone').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const row={user_id:me.id,plan:sel.k,amount:sel.a,ref:d.querySelector('#pref').value.trim()||null};
+  d.querySelector('#pdone').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const row={user_id:me.id,plan:sel.k,amount:Math.round(sel.a),ref:d.querySelector('#pref').value.trim()||null};
    const {data,error}=await sb.from('pay_claims').insert(row).select().single();if(error){b.disabled=false;toast(navigator.onLine?'Could not send: '+error.message:'You are offline. Connect and try again.');return}
    S.claims.push(data||{...row,id:uid(),status:'pending',created_at:new Date().toISOString()});close();render();toast('Sent to Coach Saif. Your plan unlocks once he confirms.')}})}
 function claimNote(){const c=myClaim();return c?`<div class="cwait">⏳ Payment of ₹${(+c.amount||0).toLocaleString('en-IN')} sent for ${esc(PLANS[c.plan]?PLANS[c.plan][0]:'')}. Waiting for Coach Saif to confirm.</div>`:''}
@@ -1402,6 +1413,32 @@ function claimsCard(){const L=(S.claims||[]).filter(x=>x.status==='pending'&&S.c
  return `<div class="card claims"><div class="row"><h3 class="sp">💰 Payments to confirm (${L.length})</h3></div>${L.map(x=>`<div class="clm"><div class="sp"><b>${esc(S.clients[x.user_id].name)}</b><div class="xs mut">${esc(PLANS[x.plan]?PLANS[x.plan][0]:x.plan)} · ₹${(+x.amount||0).toLocaleString('en-IN')} by UPI${x.ref?' · ref '+esc(x.ref):''} · ${esc(ago(new Date(x.created_at).getTime()))}</div></div><button class="sbtn ok" data-clok="${esc(x.id)}">Confirm</button><button class="sbtn" data-clno="${esc(x.id)}" aria-label="Not received">✕</button></div>`).join('')}<p class="xs mut" style="margin:6px 0 0">Check your UPI app first. Confirm opens the plan with the amount filled in.</p></div>`}
 function bindClaims(v){v.querySelectorAll('[data-clok]').forEach(b=>b.onclick=()=>{const x=S.claims.find(y=>y.id===b.dataset.clok);if(!x)return;S.claimPre=x;subDialog(x.user_id)});
  v.querySelectorAll('[data-clno]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Not received?';return}const {error}=await sb.from('pay_claims').update({status:'rejected'}).eq('id',b.dataset.clno);if(error){toast('Could not update: '+error.message);return}S.claims=S.claims.filter(y=>y.id!==b.dataset.clno);render()})}
+/* UPI auto-confirm (v54): unique paise amount + bank SMS on coach's phone */
+async function payIntent(kind,plan,order){if(!sb||!navigator.onLine)return null;try{const {data,error}=await sb.rpc('create_pay_intent',{p_kind:kind,p_plan:plan||null,p_order:order||null});if(error)return null;return data&&data.id?data:null}catch(e){return null}}
+function watchIntent(id,d,onPaid){let n=0,t=null,dead=false;const until=Date.now()+15*60e3;
+ const chk=async()=>{if(dead||!d.isConnected){stop();return}if(document.hidden||Date.now()>until){sched(20e3);return}
+  try{const {data}=await sb.from('pay_intents').select('status').eq('id',id).maybeSingle();if(data&&data.status==='paid'){stop();onPaid();return}}catch(e){}
+  n++;sched(n<10?5e3:10e3)};
+ const sched=ms=>{clearTimeout(t);if(!dead)t=setTimeout(chk,ms)};const vis=()=>{if(!document.hidden)sched(800)};
+ const stop=()=>{dead=true;clearTimeout(t);document.removeEventListener('visibilitychange',vis)};
+ document.addEventListener('visibilitychange',vis);sched(6e3);return {stop}}
+function paidCelebrate(msg){dialog(`<div class="paidok"><div class="pk">✓</div><h3>${esc(msg)}</h3><p class="mut sm">Confirmed automatically from the bank. Thank you!</p></div><div class="acts"><button class="btn ok" data-n>Let's train</button></div>`,(d,c)=>{d.querySelector('[data-n]').onclick=c})}
+function smsDialog(){dialog(`<div style="font-size:30px">⚡</div><h3>UPI auto-confirm</h3><div id="smb"><p class="xs mut">Loading…</p></div><div class="acts"><button class="btn gh" data-n>Close</button></div>`,async(d,close)=>{d.querySelector('[data-n]').onclick=close;const box=d.querySelector('#smb');
+ const load=async(nw)=>{const {data:h,error}=await sb.rpc('sms_hook_info',{p_new:!!nw});if(error){box.innerHTML='<p class="xs mut">Could not load: '+esc(error.message)+'</p>';return}
+  const url=sbUrl()+'/functions/v1/upi-sms?k='+h.key;let L=[];try{const r=await sb.from('sms_log').select('created_at,sender,amount,ref,result,intent_id').order('id',{ascending:false}).limit(8);L=r.data||[]}catch(e){}
+  box.innerHTML=`<div class="smst ${h.last?'on':''}">${h.last?'✅ Connected · last bank SMS '+esc(ago(new Date(h.last).getTime())):'⚪ Not connected yet'}</div>
+  <p class="sm" style="margin:10px 0 6px">When a member pays by UPI, your bank sends you an SMS. A free app on your Android phone forwards only that SMS here, and the member's plan unlocks by itself.</p>
+  <ol class="smsteps sm"><li>On the phone that gets your bank SMS (for ${esc((S.gym||{}).upi||'your UPI')}), install <b>Incoming SMS to URL forwarder</b> (free, open source) from <a class="lnk" href="https://f-droid.org/packages/tech.bogomolov.incomingsmsgateway/" target="_blank" rel="noopener">F-Droid</a> or <a class="lnk" href="https://github.com/bogkonstantin/android_income_sms_gateway_webhook/releases" target="_blank" rel="noopener">GitHub</a>.</li>
+  <li>Open it, tap <b>+</b>. Sender: <b>*</b>. Text filter: <b>(?i)credited</b>.</li><li>URL: paste the link below. Keep the JSON template as it is. Save.</li><li>Allow SMS permission, Autostart and no battery limit for the app.</li></ol>
+  <div class="smurl"><code>${esc(url)}</code><button class="sbtn ok" id="smc">Copy link</button></div><p class="xs mut" style="margin:4px 0 10px">Keep this link private. <button class="lnk" id="smn" type="button">Make a new link</button> if someone else saw it.</p>
+  <h4 style="margin:6px 0">Recent bank SMS</h4>${L.length?L.map(x=>`<div class="smrow"><span class="sp">${rs2(x.amount||0)} <span class="xs mut">${esc(x.sender||'')} · ${esc(ago(new Date(x.created_at).getTime()))}</span></span><b class="${x.result==='matched'?'ok':''}">${x.result==='matched'?'✓ Auto-confirmed':x.result==='duplicate'?'Repeat':'Not matched'}</b></div>`).join(''):'<p class="xs mut">No SMS yet. Pay ₹1 to yourself to test: it shows here as "Not matched".</p>'}
+  <p class="xs mut" style="margin:8px 0 0">Not matched means the amount was not an open request (old QR, different amount, or cash). Use Confirm in "Payments to confirm" for those.</p>`;
+  box.querySelector('#smc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);toast('Link copied')};
+  box.querySelector('#smn').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? The old link stops working';return}await load(true);toast('New link made. Update it in the SMS app.')}};
+ load(false)})}
+const sbUrl=()=>(window.EFT_CONFIG&&EFT_CONFIG.url)||'https://tpqjxuhepgrcmpzmcqlb.supabase.co';
+async function orderPay(id){const o=S.orders.find(x=>x.id===id);if(!o||!S.gym||!S.gym.upi)return;const it=await payIntent('order',null,o.id);const amt=it?it.amount:o.total;
+ dialog(`<div style="font-size:30px">💳</div><h3>Pay for ${ordNo(o)}</h3>${upiBox({a:amt,n:ordNo(o),auto:!!it})}<div class="acts"><button class="btn gh" data-n>Close</button></div>`,(d,c)=>{d.querySelector('[data-n]').onclick=c;drawQRs(d);if(it)watchIntent(it.id,d,()=>{c();o.paid_at=new Date().toISOString();render();paidCelebrate('Payment received for '+ordNo(o))})})}
 async function claimDone(cid){const x=S.claimPre;S.claimPre=null;if(!x||x.user_id!==cid)return;S.claims=S.claims.filter(y=>y.id!==x.id);try{await sb.from('pay_claims').update({status:'done'}).eq('id',x.id)}catch(e){}}
 
 /* ---------- Shop: food, drinks, supplements + orders + PDF invoices (v51) ---------- */
@@ -1423,8 +1460,8 @@ function orderCard(o,forCoach){const c=S.clients[o.user_id]||{};const st={pendin
  return `<div class="card ocard ${st[1]}"><div class="row"><div class="sp"><b class="ono">${ordNo(o)}</b>${forCoach?` · <b>${esc(c.name||'Member')}</b>`:''}<div class="xs mut">${esc(new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}${forCoach&&c.phone?' · <a href="tel:'+esc(c.phone)+'" class="lnk">📞 '+esc(fmtPhone(c.phone))+'</a>':''}</div></div><span class="ost ${st[1]}">${st[0]}</span></div>
  <div class="olines">${(o.items||[]).map(i=>`<div><span class="oq">${i.q}×</span><span class="sp">${esc(i.n)}</span><span>${rs(i.p*i.q)}</span></div>`).join('')}</div>
  ${o.slot?`<div class="xs onote slot">🗓 ${esc(new Date(o.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</div>`:''}${o.note?`<div class="xs onote">📝 ${esc(o.note)}</div>`:''}
- <div class="row otot"><span class="sp mut sm">Total · ${o.pay==='upi'?'📲 UPI'+(forCoach&&o.status==='pending'?' (check your UPI app)':''):'pay at counter'}</span><b>${rs(o.total)}</b></div>
- <div class="oacts">${forCoach?(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel</button><button class="btn ok" data-odone="${o.id}">✓ Mark done & send invoice</button>`:o.status==='done'?`<button class="sbtn" data-oinv="${o.id}">📄 Invoice / send again</button>`:''):(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel order</button>`:o.invoice_url?`<a class="sbtn" href="${esc(o.invoice_url)}" target="_blank" rel="noopener">📄 Invoice</a>`:'')}</div></div>`}
+ <div class="row otot"><span class="sp mut sm">Total · ${o.pay==='upi'?(o.paid_at?'<b class="opaid">✓ Paid by UPI</b>':'📲 UPI'+(o.status==='pending'?(forCoach?' (not paid yet)':' · not paid yet'):'')):'pay at counter'}</span><b>${rs(o.total)}</b></div>
+ <div class="oacts">${forCoach?(o.status==='pending'?`<button class="sbtn" data-ocan="${o.id}">Cancel</button><button class="btn ok" data-odone="${o.id}">✓ Mark done & send invoice</button>`:o.status==='done'?`<button class="sbtn" data-oinv="${o.id}">📄 Invoice / send again</button>`:''):(o.status==='pending'?`${o.pay==='upi'&&!o.paid_at?`<button class="sbtn ok" data-opay="${o.id}">💳 Pay now</button>`:''}<button class="sbtn" data-ocan="${o.id}">Cancel order</button>`:o.invoice_url?`<a class="sbtn" href="${esc(o.invoice_url)}" target="_blank" rel="noopener">📄 Invoice</a>`:'')}</div></div>`}
 
 function viewShop(v){if(coach)return viewOrders(v);const mine=(S.orders||[]).filter(o=>o.user_id===me.id);
  const draw=()=>{const ci=cartInfo();const list=shopSeg==='mine'?null:menuOn(shopSeg);
@@ -1453,7 +1490,8 @@ function reviewOrder(){const ci=cartInfo();if(!ci.n)return;
    const {data,error}=await sb.from('orders').insert(row).select().single();
    if(error){b.disabled=false;b.textContent='Place order';toast(navigator.onLine?'Could not place: '+error.message:'You are offline. Connect to order.');return}
    S.orders.unshift(data);setCart({});ls.set(shopKey(),{menu:S.menu,orders:S.orders});close();shopSeg='mine';render();
-   const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Scan the QR or open your UPI app to pay '+rs(data.total)+'.':'Pay '+rs(data.total)+' at the gym counter.'} You get a notification when it's ready.</p>${upiP?upiBox({a:data.total,n:ordNo(data)}):''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Done':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2;if(upiP)drawQRs(d2)})}})}
+   const upiP=data.pay==='upi'&&S.gym&&S.gym.upi;const it=upiP?await payIntent('order',null,data.id):null;const amt=it?it.amount:data.total;
+   dialog(`<div style="font-size:46px">🎉</div><h3>Order ${ordNo(data)} placed</h3><p class="mut">${data.slot?'Requested for <b>'+esc(new Date(data.slot).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b>. ':''}${upiP?'Scan the QR or open your UPI app to pay '+(it?'exactly ':'')+rs2(amt)+'.':'Pay '+rs(data.total)+' at the gym counter.'} You get a notification when it's ready.</p>${upiP?upiBox({a:amt,n:ordNo(data),auto:!!it}):''}<div class="acts"><button class="btn ${upiP?'gh':''}" data-n>${upiP?'Pay later':'OK'}</button></div>`,(d2,c2)=>{d2.querySelector('[data-n]').onclick=c2;if(upiP){drawQRs(d2);if(it)watchIntent(it.id,d2,()=>{c2();data.paid_at=new Date().toISOString();const o=S.orders.find(x=>x.id===data.id);if(o)o.paid_at=data.paid_at;render();paidCelebrate('Payment received for '+ordNo(data))})}})}})}
 async function cancelOrder(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
  const {error}=await sb.from('orders').update({status:'cancelled'}).eq('id',id);if(error){toast('Could not cancel: '+error.message);return}const o=S.orders.find(x=>x.id===id);if(o)o.status='cancelled';ls.set(shopKey(),{menu:S.menu,orders:S.orders});render();toast('Order cancelled')}
 
@@ -1517,17 +1555,20 @@ async function makeInvoice(o){await loadPDF();const {jsPDF}=window.jspdf;const d
  doc.setFillColor(232,194,122);doc.rect(40,738,W-80,1,'F');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...navy);doc.text('Thank you! Train like elite.',W/2,764,{align:'center'});
  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...mut);doc.text('This is a computer-generated invoice. No signature needed.',W/2,780,{align:'center'});
  doc.setFillColor(...red);doc.rect(0,834,W,8,'F');return doc.output('blob')}
-async function upInvoice(blob,name){const path=name+'-'+(crypto.randomUUID?crypto.randomUUID():uid()+uid())+'.pdf';const up=await sb.storage.from('invoices').upload(path,blob,{contentType:'application/pdf'});if(up.error)throw up.error;return sb.storage.from('invoices').getPublicUrl(path).data.publicUrl}
+const shortCode=()=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(10));return Array.from(r,x=>a[x%a.length]).join('')};
+const siteRoot=()=>appLink().replace(/app\/?$/,'');
+const invLink=u=>{const m=String(u||'').match(/\/invoices\/([A-Za-z0-9]{6,20})\.pdf$/);return m?siteRoot()+'bill/?'+m[1]:u};
+async function upInvoice(blob,name){const path=shortCode()+'.pdf';const up=await sb.storage.from('invoices').upload(path,blob,{contentType:'application/pdf'});if(up.error)throw up.error;return sb.storage.from('invoices').getPublicUrl(path).data.publicUrl}
 function invoiceDialog(o){dialog(`<div style="font-size:30px">🧾</div><h3>${esc(o.heading)}</h3><pre class="rcpt">${esc(o.text)}</pre><p class="xs mut" id="ivs" style="margin:6px 0 0">⏳ Preparing the PDF invoice…</p>
  <div class="acts"><button class="btn gh" data-n>Close</button><button class="sbtn" id="ivd" disabled>⬇️ PDF</button>${navigator.canShare?'<button class="sbtn" id="ivsh" disabled>📎 Share PDF</button>':''}<button class="btn ok" id="ivw" disabled>Send on WhatsApp</button></div>`,(d,close)=>{
   d.querySelector('[data-n]').onclick=close;let blob=null,url=null;const st=d.querySelector('#ivs');const fname=o.fname+'.pdf';
   const wa=d.querySelector('#ivw'),dl=d.querySelector('#ivd'),sh=d.querySelector('#ivsh');
-  wa.onclick=()=>{if(!o.phone){toast('No phone number for this member');return}waTo(o.phone,o.text+(url?'\n\n📄 Invoice (PDF): '+url:''));close()};
+  wa.onclick=()=>{if(!o.phone){toast('No phone number for this member');return}waTo(o.phone,url?o.text.replace('\n\nThank you!','\nInvoice (PDF): '+invLink(url)+'\n\nThank you!'):o.text);close()};
   dl.onclick=()=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove()};
   if(sh)sh.onclick=async()=>{if(!blob)return;const f=new File([blob],fname,{type:'application/pdf'});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname,text:o.text});else toast('Sharing files is not supported here')}catch(e){}};
   o.make().then(r=>{blob=r.blob;url=r.url;st.textContent='✓ PDF invoice ready. WhatsApp sends the message with the invoice link.';wa.disabled=false;dl.disabled=false;if(sh)sh.disabled=false})
    .catch(e=>{st.textContent='⚠️ Could not make the PDF ('+(e.message||e)+'). You can still send the text.';wa.disabled=false})})}
-function orderText(o){const c=S.clients[o.user_id]||{};const g=S.gym||{};return `*${g.name||'Elite Fitness'} · Invoice ${ordNo(o)}*\nName: ${c.name||''}\n${(o.items||[]).map(i=>`${i.q} × ${i.n} = ${rs(i.p*i.q)}`).join('\n')}\nTotal: ${rs(o.total)} (${o.pay==='upi'?'paid by UPI':'paid at counter'})\n\nThank you! Train like elite 💪`}
+function orderText(o){const c=S.clients[o.user_id]||{};const g=S.gym||{};return `*${g.name||'Elite Fitness'} · Invoice ${ordNo(o)}*\nName: ${c.name||''}\n${(o.items||[]).map(i=>`${i.q} × ${i.n} = ${rs(i.p*i.q)}`).join('\n')}\nTotal: ${rs(o.total)} (${o.pay==='upi'?'paid by UPI':'paid at counter'})\n\nThank you! Train like elite ✨`}
 const _ivb={};
 function orderInvoiceDialog(o){const c=S.clients[o.user_id]||{};
  invoiceDialog({heading:`Order ${ordNo(o)} done. Send the invoice to ${c.name||'member'}?`,phone:c.phone,text:orderText(o),fname:'Invoice-'+ordNo(o),
@@ -1539,9 +1580,10 @@ function subInvoiceMake(cid){return async()=>{const c=S.clients[cid]||{},s=S.sub
  const url=await upInvoice(blob,'sub-'+no);s.invoice_url=url;try{await sb.from('subscriptions').update({invoice_url:url}).eq('user_id',cid)}catch(e){}return {blob,url}}}
 
 /* WhatsApp receipt + renewal reminder */
-function waTo(ph,t){window.open('https://wa.me/'+String(ph||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t),'_blank')}
+const waSafe=t=>String(t).replace(/[\u{1F000}-\u{1FAFF}]\uFE0F?/gu,'').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n');
+function waTo(ph,t){window.open('https://wa.me/'+String(ph||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waSafe(t)),'_blank')}
 function receiptText(cid){const c=S.clients[cid],s=S.subs[cid]||{};const g=S.gym||{};const P=PLANS[s.plan]||['Plan'];const no='EF-'+String(s.start_date||'').replace(/-/g,'')+'-'+String(cid).replace(/\W/g,'').slice(-4).toUpperCase();
- return `*${g.name||'Elite Fitness'} · Payment receipt*\nReceipt no: ${no}\nName: ${c.name}\nPlan: ${P[0]}\n${s.amount?'Amount paid: ₹'+(+s.amount).toLocaleString('en-IN')+' ('+(s.payment_mode||'cash')+')\n':''}Valid: ${fmtD(s.start_date)}${s.plan==='lifetime'?' · lifetime':' to '+fmtD(s.end_date)}\n\nThank you! Train like elite 💪\nApp: ${appLink()}`}
+ return `*${g.name||'Elite Fitness'} · Payment receipt*\nReceipt no: ${no}\nName: ${c.name}\nPlan: ${P[0]}\n${s.amount?'Amount paid: ₹'+(+s.amount).toLocaleString('en-IN')+' ('+(s.payment_mode||'cash')+')\n':''}Valid: ${fmtD(s.start_date)}${s.plan==='lifetime'?' · lifetime':' to '+fmtD(s.end_date)}\n\nThank you! Train like elite ✨\nApp: ${appLink()}`}
 function remindText(cid){const c=S.clients[cid],s=S.subs[cid]||{};const i=subInfo(cid);const g=S.gym||{};const P=prices();const pl=s.plan&&PLANS[s.plan]&&!['trial','lifetime'].includes(s.plan)?s.plan:'monthly';
  const when=i.state==='due'?`ends on ${fmtD(s.end_date)}`:i.state==='expired'?`ended on ${fmtD(s.end_date)}`:'is not active yet';
  return `Hello ${c.name}, your ${g.name||'Elite Fitness'} membership ${when}.\nPlease renew at the gym to keep your workout and diet plans active in the app.\n\n${PLANS[pl][0]}: ₹${(+P[pl]||0).toLocaleString('en-IN')}\n\nThank you,\nCoach ${(me&&me.name)||''}`}

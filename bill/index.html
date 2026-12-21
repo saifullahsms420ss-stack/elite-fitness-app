@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elite Fitness · Invoice</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Elite Fitness · Invoice">
+<meta property="og:description" content="Your invoice from Elite Fitness, Modamidipalle. Tap to open the PDF.">
+<meta property="og:image" content="https://theelitefit.in/img/og.jpg">
+<meta property="og:site_name" content="theelitefit.in">
+<link rel="icon" href="/app/icon-192.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6fa;color:#0f2236}
+.c{background:#fff;border-radius:20px;padding:32px 28px;text-align:center;box-shadow:0 20px 50px -25px rgba(15,34,54,.35);max-width:340px;margin:16px}
+img{width:96px}h1{font-size:20px;margin:12px 0 4px}p{margin:0 0 18px;color:#5b6b7c}
+a.b{display:inline-block;background:linear-gradient(135deg,#1f3b57,#3b7fc4);color:#fff;text-decoration:none;padding:12px 26px;border-radius:99px;font-weight:700}</style></head>
+<body><div class="c"><img src="/app/logo.png" alt="Elite Fitness"><h1>Your invoice</h1><p id="m">Opening the PDF…</p><a class="b" id="g" href="/">Open invoice</a></div>
+<script>(function(){var k=location.search.slice(1).replace(/[^A-Za-z0-9]/g,'');var m=document.getElementById('m'),g=document.getElementById('g');
+if(k.length<6||k.length>20){m.textContent='This invoice link is not valid.';g.textContent='Go to theelitefit.in';return}
+var u='https://tpqjxuhepgrcmpzmcqlb.supabase.co/storage/v1/object/public/invoices/'+k+'.pdf';g.href=u;setTimeout(function(){location.replace(u)},300)})()</script>
+</body></html>

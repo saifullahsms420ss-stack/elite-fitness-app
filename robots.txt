@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /app/
+Disallow: /bill/
 Sitemap: https://theelitefit.in/sitemap.xml
