@@ -460,6 +460,20 @@ input,select,textarea{border-radius:12px!important}
 input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-shadow:0 0 0 3px rgba(59,127,196,.15);outline:none}
 @media(min-width:960px){::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(15,34,54,.18);border-radius:10px;border:2px solid transparent;background-clip:content-box}}
 .toast,#toast{border-radius:999px!important}
+
+/* links + compact push v46 */
+.pushc.mini{padding:8px 10px 8px 12px!important;gap:10px;margin:8px 0}
+.pushc.mini .pi{font-size:18px}
+.pushc.mini b{font-weight:700}
+.pushc.mini .btn{padding:6px 14px!important;min-height:32px!important;font-size:12.5px!important}
+.pushc.mini .x{min-height:32px;width:28px;font-size:18px}
+@media(max-width:520px){.pushc.mini .xs{display:none}}
+.kgo>div,[data-nav],.sgo button{cursor:pointer}
+.kgo>div{transition:transform .15s,box-shadow .15s}
+.kgo>div:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(15,34,54,.45)}
+.kgo>div:active{transform:scale(.97)}
+.lk:hover .mut{color:var(--sky)}
+#cl>.empty{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -700,7 +714,7 @@ function workoutCard(w){const st=wStats(w);const prs=prsFor(w);const names=(w.ex
  <div class="stats"><div><b>${fmtDur(st.dur)}</b><span>Time</span></div><div><b>${fmtN(st.vol)} kg</b><span>Volume</span></div><div><b>${st.sets}</b><span>Sets</span></div></div>
  <div style="margin-top:8px">${names}${(w.ex||[]).length>4?`<div class="mut xs">+${w.ex.length-4} more exercises</div>`:''}</div></button>`}
 function viewHome(v){pushCardLater();const c=curClient();const ds=coach?[]:dList(c.id);const tdD=ds;const ws=wList(c.id);const now=Date.now();const wk=weekStart(now);const tw=ws.filter(w=>w.start>=wk);let vol=0,sets=0;tw.forEach(w=>{const s=wStats(w);vol+=s.vol;sets+=s.sets});
- v.innerHTML=`<div class="card"><div class="row"><div class="sp"><div class="mut sm">This week · ${esc(c.name)}</div><div class="big">${tw.length} workout${tw.length===1?'':'s'}</div><div class="mut sm">${fmtN(vol)} kg volume · ${sets} sets</div></div><button class="btn" id="go">${S.active?'Resume':'Start'} workout</button></div></div>
+ v.innerHTML=`<div class="card"><div class="row"><div class="sp lk" data-nav="progress" role="button" tabindex="0"><div class="mut sm">This week · ${esc(c.name)} ›</div><div class="big">${tw.length} workout${tw.length===1?'':'s'}</div><div class="mut sm">${fmtN(vol)} kg volume · ${sets} sets</div></div><button class="btn" id="go">${S.active?'Resume':'Start'} workout</button></div></div>
  ${S.active?`<div class="card row" style="border-color:var(--red)"><div class="sp"><b>Workout in progress</b><div class="mut xs">${esc(S.active.title)} · started ${esc(fmtTime(S.active.start))}</div></div><a class="btn" href="#workout">Resume</a></div>`:''}
  ${!S.active&&todayPlans(c.id).length?`<div class="card" style="border-color:var(--red)"><div class="mut sm">Today's plan${coach?' · '+esc(c.name):''}</div>${todayPlans(c.id).map(r=>`<div class="row" style="margin-top:8px"><b class="sp">${esc(r.name)}</b><button class="btn" data-tp="${esc(r.id)}">Start</button></div>`).join('')}</div>`:''}
  ${greetCard()}${tdD.length?homeDiet(tdD[0]):''}
@@ -961,14 +975,16 @@ async function savePushSub(quiet){try{const reg=await navigator.serviceWorker.re
 async function enablePush(){if(!pushOK())return toast('This browser does not support notifications');
  const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in your phone settings for this app.');render();return}
  if(await savePushSub(false)){toast('🔔 Notifications are on');render()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(t&&t.closest('#view')){location.hash='#'+t.dataset.nav}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest&&e.target.closest('[data-nav],[data-cf2]');if(t)t.click()}});
 function pushCardHTML(){if(!authUser||!sb)return '';const iosNeedsInstall=isIOS()&&!isStandalone();
  if(!iosNeedsInstall&&!pushOK())return '';
  if(!iosNeedsInstall&&Notification.permission==='granted'&&ls.get('eft:push:'+authUser.id,0))return '';
  if(ls.get('eft:pushhide:'+authUser.id,0)>Date.now())return '';
- const msg=coach?'Get a notification when a client finishes a workout.':'Get a notification when your coach adds a new workout or diet plan.';
+ const msg=coach?'Know when clients finish workouts.':'Get alerts for new plans and meal times.';
  if(iosNeedsInstall)return `<div class="card row pushc"><span style="font-size:24px">🔔</span><div class="sp"><b>Turn on notifications</b><div class="xs mut">${msg} On iPhone, first add this app to your Home Screen (Share ⬆️ → Add to Home Screen), then open it from there.</div></div><button class="x" id="pushX" aria-label="Hide">×</button></div>`;
  if(Notification.permission==='denied')return `<div class="card row pushc"><span style="font-size:24px">🔕</span><div class="sp"><b>Notifications are blocked</b><div class="xs mut">Allow notifications for this app in your phone or browser settings to get alerts.</div></div><button class="x" id="pushX" aria-label="Hide">×</button></div>`;
- return `<div class="card row pushc"><span style="font-size:24px">🔔</span><div class="sp"><b>Turn on notifications</b><div class="xs mut">${msg}</div></div><button class="btn" id="pushOn" style="flex:none">Turn on</button><button class="x" id="pushX" aria-label="Hide">×</button></div>`}
+ return `<div class="card row pushc mini"><span class="pi">🔔</span><div class="sp"><b class="sm">Turn on notifications</b> <span class="xs mut">${msg}</span></div><button class="btn" id="pushOn" style="flex:none">Turn on</button><button class="x" id="pushX" aria-label="Hide">×</button></div>`}
 function pushCardLater(){setTimeout(()=>{const v=$('#view');if(!v||v.querySelector('.pushc'))return;const h=pushCardHTML();if(!h)return;v.insertAdjacentHTML('afterbegin',h);
  const on=$('#pushOn');if(on)on.onclick=enablePush;const x=$('#pushX');if(x)x.onclick=()=>{ls.set('eft:pushhide:'+authUser.id,Date.now()+3*DAY);v.querySelector('.pushc').remove()}},0)}
 function refreshPush(){if(pushOK()&&authUser&&Notification.permission==='granted')savePushSub(true)}
@@ -1103,11 +1119,11 @@ function cleanWarn(c,last){const i=subInfo(c.id);if(i.ok)return '';const sb=i.s|
 function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='coach');const sums=cs.map(c=>({c,...clientSummary(c)})).sort((x,y)=>(y.last?y.last.start:0)-(x.last?x.last.start:0));
  const active=sums.filter(s=>s.a.n).length;const totVol=sums.reduce((t,s)=>t+s.a.vol,0);const idle=sums.filter(s=>!s.last||Date.now()-s.last.start>7*DAY).length;
  v.innerHTML=`${greetCard()}<h2 style="margin:14px 0 4px">All clients</h2><p class="mut sm" style="margin:0">${cs.length} clients · tap a client to add a plan or see progress</p>
- <div class="kp" style="margin-top:10px"><div><span>Trained this week</span><div class="big">${active}/${cs.length}</div></div><div><span>Total volume</span><div class="big">${fmtN(totVol)}<small style="font-size:16px"> kg</small></div></div><div><span>Unpaid / due soon</span><div class="big" style="${cs.some(c=>!['active'].includes(subInfo(c.id).state))?'color:var(--gold);-webkit-text-fill-color:var(--gold)':''}">${cs.filter(c=>['unpaid','expired'].includes(subInfo(c.id).state)).length} / ${cs.filter(c=>subInfo(c.id).state==='due').length}</div></div><div><span>Inactive 7+ days</span><div class="big" style="color:${idle?'var(--red)':'inherit'}">${idle}</div></div></div>
+ <div class="kp kgo" style="margin-top:10px"><div data-cf2="trained" role="button" tabindex="0"><span>Trained this week ›</span><div class="big">${active}/${cs.length}</div></div><div data-nav="progress" role="button" tabindex="0"><span>Total volume ›</span><div class="big">${fmtN(totVol)}<small style="font-size:16px"> kg</small></div></div><div data-cf2="unpaid" role="button" tabindex="0"><span>Unpaid / due soon ›</span><div class="big" style="${cs.some(c=>!['active'].includes(subInfo(c.id).state))?'color:var(--gold);-webkit-text-fill-color:var(--gold)':''}">${cs.filter(c=>['unpaid','expired'].includes(subInfo(c.id).state)).length} / ${cs.filter(c=>subInfo(c.id).state==='due').length}</div></div><div data-cf2="idle" role="button" tabindex="0"><span>Inactive 7+ days ›</span><div class="big" style="color:${idle?'var(--red)':'inherit'}">${idle}</div></div></div>
  <div class="srow"><input id="cq" type="search" placeholder="Search name, phone or email" value="${esc(cq)}" aria-label="Search clients"><button class="icb wa" id="inv" title="Invite on WhatsApp" aria-label="Invite on WhatsApp">${IC.wa}</button><button class="icb" id="ann" title="Message all users" aria-label="Message all users">📢</button><button class="icb" id="gym" title="Gym details" aria-label="Gym details">🏋️</button><button class="icb" id="cpL" title="Copy app link" aria-label="Copy app link">🔗</button></div>
  <div class="seg" id="cfs">${[['all','All'],['unpaid','Unpaid'],['due','Due soon'],['active','Active']].map(([k,l])=>{const n=k==='all'?cs.length:cs.filter(c=>{const st=subInfo(c.id).state;return k==='unpaid'?['unpaid','expired','future'].includes(st):st===k}).length;return `<button data-cf="${k}" class="${cf===k||(cf==='ok'&&k==='active')?'on':''}">${l} (${n})</button>`}).join('')}</div>
- <div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
- const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future'].includes(st):cf==='ok'?['active','due'].includes(st):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
+ <div id="cfn" class="xs mut" style="margin:6px 2px 0"></div><div id="cl">${sums.length?'':'<div class="card empty">No clients yet. Send them the app link: they appear here when they create an account.</div>'}</div>`;
+ const draw=()=>{const q=cq.toLowerCase();const fl=sums.filter(s=>{const st=subInfo(s.c.id).state;return cf==='all'||(cf==='unpaid'?['unpaid','expired','future','due'].includes(st):cf==='ok'?['active','due'].includes(st):cf==='trained'?s.a.n>0:cf==='idle'?(!s.last||Date.now()-s.last.start>7*DAY):st===cf)}).filter(s=>{if(!q)return true;const dq=q.replace(/[^0-9]/g,'');return s.c.name.toLowerCase().includes(q)||s.c.email.toLowerCase().includes(q)||(dq.length>=3&&(s.c.phone||'').replace(/[^0-9]/g,'').includes(dq))});$('#cl').innerHTML=(fl.length?'':'<div class="card empty">No clients in this list.</div>')+fl.map(s=>{const mx=Math.max(1,...s.wk.map(x=>x.v));const old=!s.last||Date.now()-s.last.start>7*DAY;
   return `<div class="card wk" style="${s.c.id===S.cur?'border-color:var(--red)':''}"><div class="row" style="align-items:flex-start;gap:10px"><button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><span class="av">${esc(s.c.name.slice(0,1).toUpperCase())}</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.c.name)}</b><div style="margin:2px 0">${subBadge(s.c.id)}</div><div class="xs ${old?'':'mut'}" style="${old?'color:var(--red)':''}">${s.last?'Last '+esc(ago(s.last.start)):'No workouts yet'} · ${s.ws.length} total</div>${cleanWarn(s.c,s.last)}</div></button>
   <div class="cr">${s.c.phone?`<div class="xs" style="display:flex;gap:6px;align-items:center"><a href="tel:${esc(s.c.phone)}" style="color:var(--ink);text-decoration:none">📞 ${esc(fmtPhone(s.c.phone))}</a></div>`:'<div class="xs mut">📞 No number yet</div>'}
   ${(()=>{const st=subInfo(s.c.id).state;const pay=st!=='active';return `<button class="sbtn ${pay?'ok':''}" data-sub="${esc(s.c.id)}">💳 ${st==='due'?'Renew':pay?'Mark paid':'Manage plan'}</button>`})()}</div></div>
@@ -1116,6 +1132,7 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>c.role!=='
   v.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDialog(b.dataset.sub));
   v.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;ls.set('eft:cur',S.cur);location.hash='#'+(b.dataset.to||'progress');if(b.dataset.add)setTimeout(()=>openSheet({k:'r',id:null}),150)})};
  v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ v.querySelectorAll('[data-cf2]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf2;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x.dataset.cf===cf));draw();const n=$('#cfn');if(n)n.textContent={trained:'Showing: trained this week',idle:'Showing: inactive 7+ days',unpaid:'Showing: unpaid, expired or due soon'}[cf]||'';$('#cl').scrollIntoView({behavior:'smooth',block:'start'})});
  $('#inv').onclick=inviteDialog;$('#ann').onclick=annDialog;$('#gym').onclick=()=>gymDialog(false);if(sums.length)draw();$('#cq').oninput=e=>{cq=e.target.value;draw()}}
 
 // Website slides (testimonials / achievements / gym photos) shown on the landing page
@@ -1151,7 +1168,7 @@ function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=
  $('#psync').textContent=S.sync==='Train like elite'?'✓ Saved and synced':(S.sync||'');$('#syn').onclick=async()=>{await flush();try{await loadAll();toast('Up to date')}catch(e){toast('Offline: will sync later')}render()}}
 function viewProfile(v){const ws=wList(me.id);
  v.innerHTML=`${meCard(false)}
- <div class="stats"><div><b>${ws.length}</b><span>Workouts</span></div><div><b>${fmtN(ws.reduce((t,w)=>t+wStats(w).vol,0))} kg</b><span>Total volume</span></div><div><b>${ws[0]?esc(ago(ws[0].start)):'–'}</b><span>Last workout</span></div></div></div>
+ <div class="stats sgo"><button data-nav="progress"><b>${ws.length}</b><span>Workouts ›</span></button><button data-nav="progress"><b>${fmtN(ws.reduce((t,w)=>t+wStats(w).vol,0))} kg</b><span>Volume ›</span></button><button data-nav="home"><b>${ws[0]?esc(ago(ws[0].start)):'–'}</b><span>Last workout ›</span></button></div></div>
  <div class="card"><div class="row"><h3 class="sp">Subscription</h3>${subBadge(me.id)}</div><p class="mut sm" style="margin:6px 0 0">${(()=>{const i=subInfo(me.id);return i.s&&i.s.status==='paid'?'Plan: '+esc(PLANS[i.s.plan]?PLANS[i.s.plan][0]:'')+' · paid '+esc(fmtD(i.s.start_date))+(i.s.plan==='lifetime'?' · never expires':' · valid till '+esc(fmtD(i.s.end_date))):'Pay your coach to activate your plan.'})()}</p></div>
  ${gymCard()}
  <div class="card row ydata"><div class="sp"><b class="sm">Your data</b><div class="xs mut" id="psync"></div></div><button class="sbtn" id="syn">🔄 Sync</button></div>`;
