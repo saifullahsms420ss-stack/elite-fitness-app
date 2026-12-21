@@ -213,8 +213,6 @@ nav.dk .btn{background:#f5f5f7;color:#05070b}
 .coach li{display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#3c4650}
 .coach li b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8eef6;display:grid;place-items:center;font-size:14px}
 /* v47: open-now, map, referral, FAQ, Telugu */
-.lang{border:0;background:rgba(15,34,54,.06);color:inherit;font:700 13px "Noto Sans Telugu",Inter,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;margin-right:8px}
-nav.dk .lang{background:rgba(255,255,255,.1);color:#fff}
 .pill.cl i{background:#e3261b;box-shadow:0 0 0 4px rgba(227,38,27,.18);animation:none}
 .map2{padding:0!important;min-height:340px;position:relative}
 .map2 iframe{border:0;width:100%;height:100%;min-height:340px;display:block}
@@ -224,16 +222,6 @@ nav.dk .lang{background:rgba(255,255,255,.1);color:#fff}
 .rgift{font-size:54px;flex:none}.rtx{flex:1}.refer h2{font-size:clamp(26px,3.4vw,38px);margin:6px 0 8px}.refer p{margin:0;color:var(--mut)}
 .refer .btn{flex:none;background:#1fa855;color:#fff;position:relative;z-index:1}
 @media(max-width:760px){.refer{flex-direction:column;align-items:flex-start;gap:14px;padding:26px 22px}.rgift{font-size:40px}.refer .btn{width:100%;text-align:center}}
-.faq{max-width:780px;margin:34px auto 0;display:grid;gap:10px}
-.faq details{background:#fff;border-radius:20px;padding:0 22px;box-shadow:0 10px 30px -24px rgba(15,34,54,.4)}
-.faq summary{list-style:none;cursor:pointer;padding:19px 30px 19px 0;font-weight:700;font-size:17px;position:relative}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:24px;font-weight:500;color:var(--sky);transition:transform .3s}
-.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
-.faq details p{margin:0 0 19px;color:var(--mut)}
-html[lang=te] body,html[lang=te] .btn{font-family:Inter,"Noto Sans Telugu",sans-serif}
-html[lang=te] h1,html[lang=te] h2,html[lang=te] h3,html[lang=te] .stmt p{font-family:"Inter Tight","Noto Sans Telugu",sans-serif!important;line-height:1.35!important;letter-spacing:0!important}
-html[lang=te] .kick{letter-spacing:.02em}
 @media(max-width:560px){.lang{padding:6px 10px;margin-right:6px;font-size:12px}.brand b{white-space:nowrap;font-size:14px}}
 </style>
 </head>
@@ -392,42 +380,8 @@ const G0={name:'Elite Fitness',phone:'9951257509',whatsapp:'9951257509',email:'i
  prices:{monthly:1000,quarterly:3000,half_yearly:6000,annual:12000}};
 const $=s=>document.querySelector(s);
 const LANG='en';localStorage.removeItem('eft:lang');
-const TE={"Services":"సేవలు","Results":"ఫలితాలు","App":"యాప్","Coach":"కోచ్","Stories":"కథలు","Membership":"మెంబర్‌షిప్","FAQ":"ప్రశ్నలు","Contact":"సంప్రదించండి","Member login":"మెంబర్ లాగిన్","Member login →":"మెంబర్ లాగిన్ →",
-"Your own workout plan and diet plan from your coach, and every set tracked in the Elite Fitness app. In Modamidipalle.":"మీ కోచ్ నుండి మీకోసమే వర్కౌట్ ప్లాన్, డైట్ ప్లాన్. ప్రతి సెట్ Elite Fitness యాప్‌లో ట్రాక్ అవుతుంది. Modamidipalle లో.",
-"Book a free trial":"ఉచిత ట్రయల్ బుక్ చేయండి","Free trial":"ఉచిత ట్రయల్",
-"Your coach. Your plan. Your diet. Your progress. All in your pocket, every single day.":"మీ కోచ్. మీ ప్లాన్. మీ డైట్. మీ ప్రోగ్రెస్. అన్నీ మీ జేబులో, ప్రతి రోజూ.",
-"What we offer":"మేము అందించేవి","Our services":"మా సేవలు","Training and nutrition for every goal, guided by your coach.":"ప్రతి లక్ష్యానికి ట్రైనింగ్, న్యూట్రిషన్. మీ కోచ్ గైడెన్స్‌తో.",
-"Transformations":"ట్రాన్స్‌ఫర్మేషన్స్","See the change.":"మార్పు చూడండి.","Drag the slider to compare before and after. Real member results go here, shared with their permission.":"బిఫోర్, ఆఫ్టర్ చూడటానికి స్లైడర్‌ని లాగండి. మెంబర్ల అనుమతితో నిజమైన ఫలితాలు ఇక్కడ వస్తాయి.",
-"Start your change":"మీ మార్పు మొదలుపెట్టండి","Sample photos. Real results coming soon.":"శాంపిల్ ఫోటోలు. నిజమైన ఫలితాలు త్వరలో.","Before":"ముందు","After":"తర్వాత",
-"The Elite Fitness app":"Elite Fitness యాప్","Your gym, in your pocket":"మీ జిమ్, మీ జేబులో","Members get the app free with an active membership.":"యాక్టివ్ మెంబర్‌షిప్ ఉంటే యాప్ ఉచితం.",
-"Plans from your coach":"కోచ్ నుండి ప్లాన్స్","Open the app and see today's workout. Your coach made it for you, so you never wonder what to do next.":"యాప్ ఓపెన్ చేసి ఈరోజు వర్కౌట్ చూడండి. మీ కోచ్ మీకోసమే తయారు చేశారు, తర్వాత ఏం చేయాలో ఆలోచించాల్సిన పని లేదు.",
-"Track every set":"ప్రతి సెట్ ట్రాక్ చేయండి","Tap to log weight and reps, see your last numbers, and let the rest timer count down for you.":"ట్యాప్ చేసి బరువు, రెప్స్ నమోదు చేయండి. గత నంబర్లు చూడండి. రెస్ట్ టైమర్ మీకోసం లెక్కిస్తుంది.",
-"Eat to your goal":"లక్ష్యానికి తగ్గ ఆహారం","Your daily diet with quantities, protein, carbs and calories, plus a reminder at every meal time.":"క్వాంటిటీ, ప్రోటీన్, కార్బ్స్, క్యాలరీలతో మీ రోజువారీ డైట్. ప్రతి భోజన సమయానికి రిమైండర్.",
-"Watch yourself grow":"మీ ఎదుగుదల చూడండి","Weekly and monthly charts, personal records and the muscles you trained, all in one place.":"వారం, నెల చార్ట్‌లు, పర్సనల్ రికార్డ్స్, మీరు ట్రైన్ చేసిన కండరాలు. అన్నీ ఒకే చోట.",
-"Exercise videos":"ఎక్సర్‌సైజ్ వీడియోలు","Foods in diet plans":"డైట్ ప్లాన్‌లో ఆహారాలు","Open every week":"వారంలో తెరిచే రోజులు","We open early":"ఉదయాన్నే తెరుస్తాం",
-"Results & achievements":"ఫలితాలు & విజయాలు","Real members. Real results.":"నిజమైన మెంబర్లు. నిజమైన ఫలితాలు.",
-"How to start":"ఎలా మొదలుపెట్టాలి","Four simple steps":"నాలుగు సులభమైన స్టెప్స్","Visit or WhatsApp":"జిమ్‌కి రండి లేదా WhatsApp చేయండి","Come to the gym or message us on WhatsApp.":"జిమ్‌కి రండి లేదా WhatsApp లో మెసేజ్ చేయండి.",
-"Try it free":"ఉచితంగా ట్రై చేయండి","Book a free 6-day trial and train with us.":"6 రోజుల ఉచిత ట్రయల్ బుక్ చేసి మాతో ట్రైన్ అవ్వండి.","Join & sign up":"జాయిన్ & సైన్ అప్","Pick a membership, then create your account in the app.":"మెంబర్‌షిప్ ఎంచుకుని, యాప్‌లో అకౌంట్ క్రియేట్ చేయండి.",
-"Get your plan":"మీ ప్లాన్ పొందండి","Your coach adds your workout and diet plan. Start training.":"మీ కోచ్ వర్కౌట్, డైట్ ప్లాన్ యాడ్ చేస్తారు. ట్రైనింగ్ మొదలుపెట్టండి.",
-"Coach photo coming soon":"కోచ్ ఫోటో త్వరలో","Meet your coach":"మీ కోచ్‌ని కలవండి","Coach Saif":"కోచ్ సైఫ్",
-"Saif runs Elite Fitness and builds every member's workout and diet plan himself, then follows your progress in the app.":"సైఫ్ Elite Fitness నడుపుతారు. ప్రతి మెంబర్ వర్కౌట్, డైట్ ప్లాన్ స్వయంగా తయారు చేసి, యాప్‌లో మీ ప్రోగ్రెస్ ఫాలో అవుతారు.",
-"Plans made for your body and your goal":"మీ శరీరానికి, మీ లక్ష్యానికి తగ్గ ప్లాన్స్","Diet plans with food you can find at home":"ఇంట్లో దొరికే ఆహారంతో డైట్ ప్లాన్స్","Checks your progress and updates your plan":"మీ ప్రోగ్రెస్ చెక్ చేసి ప్లాన్ అప్‌డేట్ చేస్తారు","Talk to the coach":"కోచ్‌తో మాట్లాడండి",
-"Simple pricing":"సింపుల్ ధరలు","Every membership includes gym access, your coach's workout and diet plans, and the app.":"ప్రతి మెంబర్‌షిప్‌లో జిమ్ యాక్సెస్, కోచ్ వర్కౌట్ & డైట్ ప్లాన్స్, యాప్ ఉంటాయి.","Pay at the gym. Ask us about personal training and offers.":"జిమ్‌లో చెల్లించండి. పర్సనల్ ట్రైనింగ్, ఆఫర్ల గురించి అడగండి.",
-"Not sure yet?":"ఇంకా ఆలోచిస్తున్నారా?","Your first 6 days are free":"మొదటి 6 రోజులు ఉచితం","Train free for 6 days. Meet the coach, see the gym and follow a real plan before you join.":"6 రోజులు ఉచితంగా ట్రైన్ అవ్వండి. జాయిన్ అయ్యే ముందు కోచ్‌ని కలవండి, జిమ్ చూడండి, నిజమైన ప్లాన్ ఫాలో అవ్వండి.","Book on WhatsApp":"WhatsApp లో బుక్ చేయండి",
-"Refer a friend":"ఫ్రెండ్‌ని రెఫర్ చేయండి","Bring a friend, get 1 week free":"ఫ్రెండ్‌ని తీసుకురండి, 1 వారం ఉచితం","When a friend you bring joins any membership, we add 1 extra week to your plan. Bring 4 friends, get a month free.":"మీరు తీసుకొచ్చిన ఫ్రెండ్ ఏ మెంబర్‌షిప్‌లో జాయిన్ అయినా, మీ ప్లాన్‌కి 1 వారం అదనంగా కలుపుతాం. 4 ఫ్రెండ్స్ వస్తే ఒక నెల ఉచితం.","Share on WhatsApp":"WhatsApp లో షేర్ చేయండి",
-"Questions people ask":"తరచుగా అడిగే ప్రశ్నలు","Visit us":"మమ్మల్ని కలవండి","Find Elite Fitness":"Elite Fitness ఎక్కడ ఉంది","Address":"చిరునామా","Timings":"టైమింగ్స్","Phone":"ఫోన్","Follow and message us":"ఫాలో అవ్వండి, మెసేజ్ చేయండి","📍 Get directions":"📍 దారి చూపించు"};
+const TE={};
 const T=s=>LANG==='te'&&TE[s]||s;
-if(LANG==='te'){document.documentElement.lang='te';const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
-  ns.forEach(n=>{const k=n.nodeValue.trim();if(k&&TE[k])n.nodeValue=n.nodeValue.replace(k,TE[k])});
-  document.querySelectorAll('.nums b[data-s=" days"]').forEach(b=>b.dataset.s='');}
-const FAQ=[["Do I need gym experience?","No. The coach starts you with simple exercises and teaches the right form.","జిమ్ అనుభవం అవసరమా?","అవసరం లేదు. కోచ్ సులభమైన ఎక్సర్‌సైజ్‌లతో మొదలుపెట్టి సరైన ఫార్మ్ నేర్పిస్తారు."],
- ["What are the gym timings?","We are open {T}.","జిమ్ టైమింగ్స్ ఏమిటి?","మేము {T} తెరిచి ఉంటాం."],
- ["How does the free trial work?","You get 6 days free. Message us on WhatsApp to book. No payment needed.","ఉచిత ట్రయల్ ఎలా పనిచేస్తుంది?","6 రోజులు ఉచితం. బుక్ చేయడానికి WhatsApp లో మెసేజ్ చేయండి. ఎలాంటి పేమెంట్ అవసరం లేదు."],
- ["Is a diet plan included?","Yes. Every membership includes a diet plan from the coach in the app, made with food you can find at home.","డైట్ ప్లాన్ ఉంటుందా?","అవును. ప్రతి మెంబర్‌షిప్‌లో ఇంట్లో దొరికే ఆహారంతో కోచ్ డైట్ ప్లాన్ యాప్‌లో ఉంటుంది."],
- ["How do I pay?","Pay at the gym. The coach marks your payment in the app and your access starts right away.","ఎలా చెల్లించాలి?","జిమ్‌లో చెల్లించండి. కోచ్ యాప్‌లో పేమెంట్ మార్క్ చేయగానే మీ యాక్సెస్ మొదలవుతుంది."],
- ["Do I need to download the app from Play Store?","No. Open theelitefit.in/app on any Android phone or iPhone and add it to your home screen.","యాప్ Play Store నుండి డౌన్‌లోడ్ చేయాలా?","అవసరం లేదు. ఏ Android ఫోన్ లేదా iPhone లో అయినా theelitefit.in/app ఓపెన్ చేసి హోమ్ స్క్రీన్‌కి యాడ్ చేసుకోండి."],
- ["How does the referral offer work?","Tell us your friend's name when they join. Once they pay for any membership, we add 1 free week to your plan.","రెఫరల్ ఆఫర్ ఎలా?","మీ ఫ్రెండ్ జాయిన్ అయినప్పుడు మీ పేరు చెప్పమనండి. వారు ఏ మెంబర్‌షిప్‌కి చెల్లించినా, మీ ప్లాన్‌కి 1 వారం ఉచితంగా కలుపుతాం."]];
-function renderFaq(tm){$('#faqBox').innerHTML=FAQ.map(f=>{const q=LANG==='te'?f[2]:f[0],a=(LANG==='te'?f[3]:f[1]).replace('{T}',esc(tm||''));return `<details><summary>${q}</summary><p>${a}</p></details>`}).join('')}
 function openNow(tm){const m=String(tm||'').match(/(\d{1,2})(?:[:.](\d{2}))?\s*(AM|PM)\s*[-–to]+\s*(\d{1,2})(?:[:.](\d{2}))?\s*(AM|PM)/i);if(!m)return null;
   const h=(H,M,ap)=>(+H%12+(/p/i.test(ap)?12:0))*60+(+M||0);const o=h(m[1],m[2],m[3]),c=h(m[4],m[5],m[6]);
   const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*6e4);const n=d.getHours()*60+d.getMinutes();return {open:n>=o&&n<c,o:m[1]+(m[2]?':'+m[2]:'')+' '+m[3].toUpperCase(),c:m[4]+(m[5]?':'+m[5]:'')+' '+m[6].toUpperCase()}}

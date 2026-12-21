@@ -691,10 +691,20 @@ function syncLabel(){const n=ls.get(qk(),[]).length;S.sync=n?`${n} change${n>1?'
 const saveActive=()=>ls.set('eft:active',S.active);
 const curClient=()=>S.clients[S.cur]||null;
 async function fetchAll(t){let out=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
-async function loadAll(){const [p,w,r,sb2,gy,dp]=await Promise.all([fetchAll('profiles'),fetchAll('workouts'),fetchAll('routines'),fetchAll('subscriptions').catch(()=>null),fetchAll('gym_info').catch(()=>null),fetchAll('diet_plans').catch(()=>null)]);if(sb2){const M={};sb2.forEach(x=>M[x.user_id]=x);S.subs=M}if(gy)S.gym=gy[0]||{};
- const C={},W={},R={},D={};(dp||[]).forEach(x=>D[x.id]=fromRow.diets(x));p.forEach(x=>C[x.id]=fromRow.clients(x));w.forEach(x=>W[x.id]=fromRow.workouts(x));r.forEach(x=>R[x.id]=fromRow.routines(x));
+// v60: workouts, plans and diets load only what changed since the last open (plus a list of ids to catch deletes).
+async function fetchPages(mk){let out=[],from=0;for(;;){const {data,error}=await mk().range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+const wmk=()=>ck()+':wm';
+async function syncTable(t,col){const wm=ls.get(wmk(),{}),old=S[col]||{},hasOld=Object.keys(old).length>0;
+ if(!wm[t]||!hasOld){const rows=await fetchAll(t);return {rows,full:true,wm:rows.reduce((m,x)=>x.updated_at>m?x.updated_at:m,'')}}
+ const since=new Date(new Date(wm[t]).getTime()-120e3).toISOString();
+ const [ids,rows]=await Promise.all([fetchPages(()=>sb.from(t).select('id')),fetchPages(()=>sb.from(t).select('*').gt('updated_at',since))]);
+ return {rows,ids:new Set(ids.map(x=>x.id)),full:false,wm:rows.reduce((m,x)=>x.updated_at>m?x.updated_at:m,wm[t])}}
+async function loadAll(){const [p,ws,rs,sb2,gy,ds]=await Promise.all([fetchAll('profiles'),syncTable('workouts','workouts'),syncTable('routines','routines'),fetchAll('subscriptions').catch(()=>null),fetchAll('gym_info').catch(()=>null),syncTable('diet_plans','diets').catch(()=>null)]);
+ const merge=(res,col,fr)=>{const M={};if(!res.full){for(const [id,o] of Object.entries(S[col]||{}))if(res.ids.has(id))M[id]=o}res.rows.forEach(x=>M[x.id]=fromRow[fr](x));return M};
+ const wmNew=ls.get(wmk(),{});wmNew.workouts=ws.wm;wmNew.routines=rs.wm;if(ds)wmNew.diet_plans=ds.wm;if(sb2){const M={};sb2.forEach(x=>M[x.user_id]=x);S.subs=M}if(gy)S.gym=gy[0]||{};
+ const C={};p.forEach(x=>C[x.id]=fromRow.clients(x));const W=merge(ws,'workouts','workouts'),R=merge(rs,'routines','routines'),D=ds?merge(ds,'diets','diets'):{},dp=ds;
  for(const it of ls.get(qk(),[])){const M={clients:C,workouts:W,routines:R,diets:D}[it.col];if(!M)continue;if(it.op==='put')M[it.id]=it.obj;else delete M[it.id]}
- S.clients=C;S.workouts=W;S.routines=R;if(dp)S.diets=D;cache()}
+ S.clients=C;S.workouts=W;S.routines=R;if(dp)S.diets=D;cache();ls.set(wmk(),wmNew)}
 
 /* ---------- dialogs ---------- */
 function dialog(html,bind){const d=$('#dlg');d.innerHTML=`<div class="dlg"><div>${html}</div></div>`;const close=()=>d.innerHTML='';d.querySelector('.dlg').addEventListener('click',e=>{if(e.target.classList.contains('dlg'))close()});bind&&bind(d,close);const f=d.querySelector('input,textarea');f&&f.focus();return close}
@@ -1107,7 +1117,7 @@ function pushCardLater(){setTimeout(()=>{const v=$('#view');if(!v||v.querySelect
 function refreshPush(){if(pushOK()&&authUser&&Notification.permission==='granted')savePushSub(true)}
 
 /* ---------- ANNOUNCEMENTS + FESTIVAL WISHES ---------- */
-async function loadExtras(){if(!sb)return;try{const [a,g]=await Promise.all([sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(20),sb.from('greetings').select('*').order('day')]);if(!a.error)S.ann=a.data||[];if(!g.error)S.greet=g.data||[];ls.set('eft:extra',{ann:S.ann,greet:S.greet})}catch(e){}}
+async function loadExtras(){if(!sb)return;try{const gFresh=Date.now()-(ls.get('eft:greetAt',0)||0)<24*3600e3&&(S.greet||[]).length;const [a,g]=await Promise.all([sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(20),gFresh?Promise.resolve({data:S.greet}):sb.from('greetings').select('*').order('day')]);if(!gFresh&&!g.error)ls.set('eft:greetAt',Date.now());if(!a.error)S.ann=a.data||[];if(!g.error)S.greet=g.data||[];ls.set('eft:extra',{ann:S.ann,greet:S.greet})}catch(e){}}
 const todayGreet=()=>(S.greet||[]).find(g=>g.day===isoD(Date.now()));
 function greetCard(){const g=todayGreet();return g?`<div class="card greet"><div style="font-size:15px;font-weight:800">${esc(g.title)}</div><div class="sm" style="margin-top:4px">${esc(g.body)}</div></div>`:''}
 function popAnnouncements(){if(!me||$('#dlg').innerHTML)return;const seen=ls.get('eft:annseen',[]);const now=Date.now();
@@ -1305,7 +1315,7 @@ async function startUser(user){if(authUser&&authUser.id===user.id)return;authUse
  setMe();render();
  try{await loadAll();S.mode='online';if(!S.clients[user.id]){const p={id:user.id,name:me.name,email:user.email};await sb.from('profiles').upsert(p);S.clients[user.id]={...p,role:'client'}}setMe();await flush()}catch(e){console.warn(e);if(S.mode==='loading')S.mode='offline';toast('Offline: showing data saved on this phone')}
  const ex0=ls.get('eft:extra',null);if(ex0){S.ann=ex0.ann||[];S.greet=ex0.greet||[]}await loadExtras();
- {const v7=ls.get(v47k(),null);if(v7){S.body=v7.body||[];S.chk=v7.chk||[]}}await loadV47();await loadClaims();{const sh=ls.get(shopKey(),null);if(sh){S.menu=sh.menu||[];S.orders=sh.orders||[]}}await loadShop();{const fc=ls.get(faceKey(),null);if(fc){S.face=fc.face||{};S.att=fc.att||[];S.devs=fc.devs||[]}}await loadFace();
+ {const v7=ls.get(v47k(),null);if(v7){S.body=v7.body||[];S.chk=v7.chk||[]}}S.bodyL=0;await loadClaims();{const sh=ls.get(shopKey(),null);if(sh){S.menu=sh.menu||[];S.orders=sh.orders||[]}}await loadShop();{const fc=ls.get(faceKey(),null);if(fc){S.face=fc.face||{};S.att=fc.att||[];S.devs=fc.devs||[]}}await loadFace();
  if(tab()!=='workout'||!S.active)render();else renderWho();refreshPush();setTimeout(popAnnouncements,900)}
 async function boot(){
  fetch('foods.json').then(r=>r.json()).then(j=>{S.foods=j.foods||[];S.supps=j.supplements||[];S.fMap={};S.foods.forEach(f=>S.fMap[f[0].toLowerCase()]=f)}).catch(()=>{});
@@ -1336,7 +1346,7 @@ function bodyCard(c){const L=bList(c.id);const own=c.id===me.id;
  const ws=L.filter(x=>x.weight!=null&&x.weight!=='');const last=L[L.length-1];const lw=ws[ws.length-1],fw=ws[0];const d=lw&&fw&&lw!==fw?(+lw.weight-+fw.weight):null;const m=last.m||{};
  return `<div class="card bodyc"><div class="row"><div class="sp lk" id="bHist" role="button" tabindex="0"><div class="mut sm">Body & weight ›</div><div class="big">${lw?fmtW(lw.weight)+'<small style="font-size:15px"> kg</small>':'–'}</div><div class="xs ${d==null?'mut':''}" style="${d!=null?'font-weight:700;color:'+(d<=0?'#16a34a':'var(--gold)'):''}">${d==null?'Logged '+esc(fmtD(last.day)):(d>0?'+':'')+d.toFixed(1)+' kg since '+esc(fmtD(fw.day))}</div></div>${spark(ws.slice(-12).map(x=>+x.weight))}<button class="btn" id="bAdd">+ Add</button></div>
  ${BM.some(([k])=>m[k])?`<div class="bchips">${BM.filter(([k])=>m[k]).map(([k,l])=>`<span>${l} <b>${esc(m[k])}${k==='fat'?'%':' cm'}</b></span>`).join('')}</div>`:''}</div>`}
-function addBody(v){const c=curClient();if(!c||!me)return;const h=v.querySelector('h2');if(!h)return;h.insertAdjacentHTML('afterend',bodyCard(c));
+function addBody(v){const c=curClient();if(!c||!me)return;if(!S.bodyL){S.bodyL=1;loadV47().then(()=>{if(tab()==='progress')render()})}const h=v.querySelector('h2');if(!h)return;h.insertAdjacentHTML('afterend',bodyCard(c));
  const a=v.querySelector('#bAdd');if(a)a.onclick=()=>bodyDialog(c);const hs=v.querySelector('#bHist');if(hs){hs.onclick=()=>bodyHistory(c);hs.onkeydown=e=>{if(e.key==='Enter')bodyHistory(c)}}}
 function bodyDialog(c){const today=isoD(Date.now());const f=(id,l,ph)=>`<label class="sm mut">${l}<input id="${id}" type="number" inputmode="decimal" step="0.1" min="0" placeholder="${ph||''}"></label>`;
  dialog(`<h3>Body log · ${esc(c.name)}</h3><div class="bgrid"><label class="sm mut">Date<input type="date" id="bd" value="${today}" max="${today}"></label>${f('bw','Weight (kg)','e.g. 72.5')}${BM.map(([k,l])=>f('bm_'+k,l+(k==='fat'?'':' (cm)'))).join('')}</div>
@@ -1398,7 +1408,7 @@ S.claims=S.claims||[];
 const isMob=()=>/android|iphone|ipad|ipod/i.test(navigator.userAgent);
 const payPlans=()=>{const P=prices();return Object.keys(PLANS).filter(k=>k!=='trial'&&+P[k]>0).map(k=>({k,n:PLANS[k][0],m:PLANS[k][1],a:+P[k]}))};
 const myClaim=()=>(S.claims||[]).find(x=>x.user_id===(me&&me.id)&&x.status==='pending');
-async function loadClaims(){if(!sb)return;try{const r=await fetchAll('pay_claims');S.claims=(r||[]).filter(x=>x.status==='pending')}catch(e){}}
+async function loadClaims(){if(!sb)return;try{const r=await fetchPages(()=>sb.from('pay_claims').select('*').eq('status','pending'));S.claims=r||[]}catch(e){}}
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='qr.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 const amS=a=>(+a%1?(+a).toFixed(2):String(+a));const rs2=a=>'₹'+(+a).toLocaleString('en-IN',{minimumFractionDigits:+a%1?2:0,maximumFractionDigits:2});
 function upiQS(p){const g=S.gym||{};return new URLSearchParams({pa:g.upi,pn:g.name||'Elite Fitness',am:amS(p.a),cu:'INR',tn:((g.name||'Elite Fitness')+' '+p.n+' - '+((me&&me.name)||'')).slice(0,60)}).toString().replace(/\+/g,'%20').replace(/%40/g,'@')}
@@ -1468,11 +1478,13 @@ async function claimDone(cid){const x=S.claimPre;S.claimPre=null;if(!x||x.user_i
 S.face=S.face||{};S.att=S.att||[];S.devs=S.devs||[];S.dcmds=S.dcmds||[];
 const faceKey=()=>ck()+':face';
 const ADMS_URL='https://tpqjxuhepgrcmpzmcqlb.supabase.co/functions/v1/adms';
-async function loadFace(){if(!sb)return;try{const since=new Date(Date.now()-40*DAY).toISOString();
+async function loadFace(){if(!sb)return;try{const cut=new Date(Date.now()-40*DAY).toISOString();const old=(S.att||[]).filter(a=>a.at>=cut);
+ // v60: attendance only ever grows, so fetch just the rows newer than the newest one already on this phone.
+ const last=old.reduce((m,a)=>a.at>m?a.at:m,''),since=last?new Date(new Date(last).getTime()-60e3).toISOString():cut;
  const q=[sb.from('face_users').select('user_id,pin,enrolled,state,updated_at'),sb.from('attendance').select('user_id,pin,at').gte('at',since).order('at',{ascending:false}).limit(4000)];
  if(coach)q.push(sb.from('devices').select('*').order('created_at'));
  const [f,a,d]=await Promise.all(q);if(f.error&&a.error)return;
- S.face={};(f.data||[]).forEach(x=>S.face[x.user_id]=x);S.att=a.data||[];if(d)S.devs=d.data||[];
+ S.face={};(f.data||[]).forEach(x=>S.face[x.user_id]=x);if(!a.error){const seen=new Set(),all=[...(a.data||[]),...old];S.att=all.filter(x=>{const k=x.pin+'|'+x.at;if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>x.at<y.at?1:-1)}if(d)S.devs=d.data||[];
  ls.set(faceKey(),{face:S.face,att:S.att,devs:S.devs})}catch(e){}}
 const devOn=d=>d.demo||(d.last_seen&&Date.now()-new Date(d.last_seen).getTime()<3*60e3);
 const hasDev=()=>(S.devs||[]).some(d=>d.approved);
@@ -1482,11 +1494,6 @@ const dayIST=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata
 function visitsOf(uid){const L=S.att.filter(a=>a.user_id===uid);const days=new Set(L.map(a=>dayIST(new Date(a.at).getTime())));const mk=dayIST(Date.now()).slice(0,7);
  return {days:[...days],month:[...days].filter(d=>d.startsWith(mk)).length,last:L[0]?new Date(L[0].at).getTime():0,today:days.has(dayIST(Date.now()))}}
 function todayIn(){const t=dayIST(Date.now());const by={};S.att.forEach(a=>{const ms=new Date(a.at).getTime();if(dayIST(ms)!==t)return;const k=a.user_id||('pin'+a.pin);if(!by[k]||by[k].first>ms)by[k]={...(by[k]||{}),uid:a.user_id,pin:a.pin,first:ms};by[k].last=Math.max(by[k].last||0,ms)});return Object.values(by).sort((x,y)=>y.first-x.first)}
-function faceChip(uid){const f=S.face[uid];const v=visitsOf(uid);let h='';
- if(f)h+=f.state==='suspended'?'<span class="fchip off">⏸ Face blocked</span>':f.enrolled?'<span class="fchip on">🙂 Face</span>':'<span class="fchip wait">🙂 Face pending</span>';
- if(v.today)h+=`<span class="fchip in">🟢 In ${esc(tIST(v.last))}</span>`;return h?`<div class="fchips">${h}</div>`:''}
-function attCard(){if(!hasDev())return '';const L=todayIn();
- return `<div class="card attc" data-att role="button" tabindex="0"><div class="row"><h3 class="sp">🙂 At the gym today <span class="mut">(${L.length})</span></h3><span class="xs lnk">See all ›</span></div>${L.length?`<div class="attl">${L.slice(0,8).map(x=>{const c=S.clients[x.uid]||{name:'ID '+x.pin};return `<span class="atp"><span class="av sm">${esc((c.name||'?').slice(0,1).toUpperCase())}</span><span><b>${esc((c.name||'').split(' ')[0])}</b><i>${esc(tIST(x.first))}</i></span></span>`}).join('')}${L.length>8?`<span class="xs mut">+${L.length-8} more</span>`:''}</div>`:'<p class="xs mut" style="margin:6px 0 0">No check-ins yet today.</p>'}</div>`}
 function attDialog(){let day=dayIST(Date.now());
  dialog(`<div style="font-size:30px">🙂</div><h3>Attendance</h3><div class="row" style="gap:8px"><input type="date" id="atd" value="${day}" max="${day}" style="flex:1"><button class="sbtn" id="atr">🔄</button></div><div id="atb"></div>${demoDev()?`<div class="demo"><b class="sm">Demo device</b><p class="xs mut" style="margin:2px 0 6px">Pretend a member looked at the device.</p><div class="row" style="gap:8px"><select id="atu" style="flex:1">${Object.values(S.clients).filter(c=>S.face[c.id]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')||'<option value="">Capture a face first</option>'}</select><button class="btn ok" id="ats">Check in</button></div></div>`:''}<div class="acts"><button class="btn gh" data-n>Close</button></div>`,(d,close)=>{
   d.querySelector('[data-n]').onclick=()=>{close();render()};
@@ -1495,19 +1502,6 @@ function attDialog(){let day=dayIST(Date.now());
   d.querySelector('#atd').onchange=e=>{day=e.target.value||day;draw()};d.querySelector('#atr').onclick=async()=>{await loadFace();draw()};
   const s=d.querySelector('#ats');if(s)s.onclick=async()=>{const u=d.querySelector('#atu').value;if(!u)return;const {data,error}=await sb.rpc('face_demo_checkin',{p_user:u});if(error){toast(error.message);return}if(data==='blocked'){toast('🚫 Blocked: '+S.clients[u].name+' has no active plan, so the device will not open');return}toast('✅ '+S.clients[u].name+' checked in');await loadFace();day=dayIST(Date.now());d.querySelector('#atd').value=day;draw()};
   draw()})}
-function faceBox(cid){const f=S.face[cid];const c=S.clients[cid];
- if(!hasDev())return `<div class="facebox"><b class="sm">🙂 Face entry</b><p class="xs mut" style="margin:2px 0 6px">Connect your face device to register members from here.</p><button class="sbtn" type="button" data-devs>Set up face device</button></div>`;
- const st=!f?'<span class="fchip">Not registered</span>':f.state==='suspended'?'<span class="fchip off">⏸ Blocked until paid</span>':f.enrolled?'<span class="fchip on">✓ Face saved · entry allowed</span>':'<span class="fchip wait">Waiting for face capture</span>';
- return `<div class="facebox"><div class="row"><b class="sm sp">🙂 Face entry ${f?'<span class="xs mut">· ID '+f.pin+'</span>':''}</b>${st}</div><p class="xs mut" style="margin:4px 0 8px" id="fbm">${f?(f.state==='suspended'?'Entry opens by itself when you save this plan as paid.':'Entry closes by itself when the plan ends or is marked not paid.'):'Ask '+esc((c&&c.name||'the member').split(' ')[0])+' to stand at the device, then tap capture.'}</p><div class="row" style="gap:8px"><button class="sbtn ok" type="button" data-fcap="${esc(cid)}">📷 ${f&&f.enrolled?'Capture again':'Capture face on device'}</button>${f?`<button class="sbtn" type="button" data-frm="${esc(cid)}">Remove</button>`:''}</div></div>`}
-function bindFace(d,cid,refresh){
- const dv=d.querySelector('[data-devs]');if(dv)dv.onclick=()=>deviceDialog();
- const cap=d.querySelector('[data-fcap]');if(cap)cap.onclick=async()=>{cap.disabled=true;cap.textContent='Sending to device…';const {data,error}=await sb.rpc('face_enroll',{p_user:cid});if(error){cap.disabled=false;cap.textContent='📷 Capture face on device';toast(error.message);return}
-  await loadFace();refresh();const m=d.querySelector('#fbm');const nm=(S.clients[cid].name||'').split(' ')[0];
-  if(demoDev()){toast('✅ Demo: face saved for '+nm+' (ID '+data.pin+')');return}
-  if(m)m.innerHTML=`⏳ The device will show "<b>Enroll face</b>" for ID <b>${data.pin}</b> within 10 seconds. Ask ${esc(nm)} to look at the camera until it beeps.`;watchFace(d,cid,refresh)};
- const rm=d.querySelector('[data-frm]');if(rm)rm.onclick=async()=>{if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='Remove from device?';return}const {error}=await sb.rpc('face_remove',{p_user:cid});if(error){toast(error.message);return}await loadFace();refresh();toast('Removed from the face device')}}
-function watchFace(d,cid,refresh){let n=0;const t=setInterval(async()=>{if(!d.isConnected||++n>30){clearInterval(t);return}if(document.hidden)return;
- const {data}=await sb.from('face_users').select('user_id,pin,enrolled,state,updated_at').eq('user_id',cid).maybeSingle();if(data&&data.enrolled){clearInterval(t);S.face[cid]=data;refresh();toast('✅ Face saved for '+S.clients[cid].name)}},5000)}
 function deviceDialog(){
  dialog(`<div style="font-size:30px">🙂</div><h3>Face attendance device</h3><div id="dvb"><p class="xs mut">Loading…</p></div><div class="acts"><button class="btn gh" data-n>Close</button></div>`,async(d,close)=>{d.querySelector('[data-n]').onclick=()=>{close();render()};const box=d.querySelector('#dvb');
   const load=async()=>{await loadFace();let C=[];try{const r=await sb.from('device_cmds').select('id,sn,user_id,label,status,created_at').order('id',{ascending:false}).limit(8);C=r.data||[]}catch(e){}
@@ -1535,12 +1529,9 @@ function visitsCard(uid){const v=visitsOf(uid);const f=S.face[uid];if(!f&&!v.day
 const wantOf=uid=>{const s=S.subs[uid]||{};return !subInfo(uid).ok&&s.wanted&&PLANS[s.wanted]?s.wanted:null};
 function wantNote(uid){const w=wantOf(uid);if(!w)return '';const a=+prices()[w]||0;return `You chose <b>${esc(PLANS[w][0])}</b>${a?' ('+rs(a)+')':''}.`}
 function wantChip(uid){const w=wantOf(uid);if(!w)return '';const a=+prices()[w]||0;return `<div class="fchips"><span class="fchip wait">🛎 Wants ${esc(PLANS[w][0])}${a?' · '+rs(a):''}</span></div>`}
-function signPlans(){const L=payPlans();if(!L.length)return '';return `<div class="splan"><div class="xs mut" style="margin:2px 2px 6px">Choose your plan (you pay after sign-up)</div><div class="spl">${L.map((p,i)=>`<label><input type="radio" name="lplan" value="${p.k}"${i===0?' checked':''}><span><b>${esc(p.n)}</b><em>₹${p.a.toLocaleString('en-IN')}</em></span></label>`).join('')}</div></div>`}
 async function setFaceFlag(on){try{await sb.from('gym_info').update({face_device:!!on}).eq('id',1);if(S.gym)S.gym.face_device=!!on}catch(e){}}
 const faceNeeded=uid=>!!(S.gym&&S.gym.face_device)&&subInfo(uid).ok&&!(S.face[uid]&&S.face[uid].enrolled);
 function faceStep(){if(!me||!faceNeeded(me.id))return '';return `<div class="card fstep"><div class="fsi">📷</div><div class="sp"><b>One last step: register your face</b><p class="xs mut" style="margin:3px 0 0">Your plan is active. Next time you are at the gym, ask Coach Saif to scan your face once. After that, just look at the device to enter.</p></div></div>`}
-function faceNeedCard(){if(!hasDev())return '';const L=Object.values(S.clients).filter(c=>c.role!=='coach'&&faceNeeded(c.id));if(!L.length)return '';
- return `<div class="card fneed"><div class="row"><h3 class="sp">📷 Face scan needed <span class="mut">(${L.length})</span></h3></div><p class="xs mut" style="margin:2px 0 6px">Paid members who can't enter with their face yet. Scan them when they come in.</p>${L.map(c=>`<div class="clm"><span class="av sm">${esc(c.name.slice(0,1).toUpperCase())}</span><div class="sp"><b>${esc(c.name)}</b><div>${subBadge(c.id)}</div></div><button class="sbtn ok" data-fneed="${esc(c.id)}">📷 Scan</button></div>`).join('')}</div>`}
 function bindFaceNeed(v){v.querySelectorAll('[data-fneed]').forEach(b=>b.onclick=async()=>{const cid=b.dataset.fneed;b.disabled=true;b.textContent='Sending…';const {data,error}=await sb.rpc('face_enroll',{p_user:cid});if(error){b.disabled=false;b.textContent='📷 Scan';toast(error.message);return}
  const nm=(S.clients[cid].name||'').split(' ')[0];if(demoDev()){await loadFace();render();toast('✅ Demo: face saved for '+nm);return}
  b.textContent='Look at device…';toast('Device is asking '+nm+' (ID '+data.pin+') to look at the camera');let n=0;const t=setInterval(async()=>{if(++n>30){clearInterval(t);b.textContent='📷 Scan';b.disabled=false;return}const {data:f}=await sb.from('face_users').select('user_id,pin,enrolled,state,updated_at').eq('user_id',cid).maybeSingle();if(f&&f.enrolled){clearInterval(t);S.face[cid]=f;render();toast('✅ Face saved for '+nm)}},5000)})}
@@ -1571,7 +1562,8 @@ const cart=()=>ls.get('eft:cart',{});
 const setCart=c=>ls.set('eft:cart',c);
 const menuOn=cat=>(S.menu||[]).filter(m=>m.active&&m.cat===cat).sort((a,b)=>(a.sort||0)-(b.sort||0)||a.name.localeCompare(b.name));
 const shopKey=()=>ck()+':shop';
-async function loadShop(){if(!sb)return;try{const [m,o]=await Promise.all([fetchAll('menu_items'),fetchAll('orders')]);S.menu=m||[];S.orders=(o||[]).sort((a,b)=>b.no-a.no);ls.set(shopKey(),{menu:S.menu,orders:S.orders});renderWho()}catch(e){}}
+async function loadShop(){if(!sb)return;try{const fresh=Date.now()-(ls.get('eft:menuAt',0)||0)<3600e3&&(S.menu||[]).length;const since=new Date(Date.now()-90*DAY).toISOString();
+ const [m,o]=await Promise.all([fresh?Promise.resolve(S.menu):fetchAll('menu_items'),fetchPages(()=>sb.from('orders').select('*').or('status.eq.pending,created_at.gte.'+since).order('no',{ascending:false}))]);if(!fresh)ls.set('eft:menuAt',Date.now());S.menu=m||[];S.orders=(o||[]).sort((a,b)=>b.no-a.no);ls.set(shopKey(),{menu:S.menu,orders:S.orders});renderWho()}catch(e){}}
 const pendingN=()=>(S.orders||[]).filter(o=>o.status==='pending').length;
 
 function cartInfo(){const c=cart();const items=Object.entries(c).map(([id,q])=>{const m=S.menu.find(x=>x.id===id);return m&&m.active&&q>0?{id,n:m.name,p:+m.price,q,c:m.cat}:null}).filter(Boolean);return {items,n:items.reduce((t,i)=>t+i.q,0),total:items.reduce((t,i)=>t+i.q*i.p,0)}}
@@ -1657,10 +1649,10 @@ function itemDialog(m){const x=m||{cat:'food',name:'',price:'',info:'',emoji:'�
 
 /* PDF invoices */
 function loadPDF(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the PDF maker'));document.head.appendChild(s)})}
-let _logo=null;async function logoData(){if(_logo)return _logo;const im=new Image();im.src='logo.png';await im.decode();const c=document.createElement('canvas');c.width=360;c.height=Math.round(im.height*360/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);_logo={d:c.toDataURL('image/png'),w:c.width,h:c.height};return _logo}
-async function makeInvoice(o){await loadPDF();const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const W=595,g=S.gym||{};const navy=[15,34,54],red=[227,38,27],mut=[110,119,129];
+let _logo=null;async function logoData(){if(_logo)return _logo;const im=new Image();im.src='logo.png';await im.decode();const c=document.createElement('canvas');c.width=220;c.height=Math.round(im.height*220/im.width);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);_logo={d:c.toDataURL('image/jpeg',0.85),w:c.width,h:c.height};return _logo}
+async function makeInvoice(o){await loadPDF();const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4',compress:true});const W=595,g=S.gym||{};const navy=[15,34,54],red=[227,38,27],mut=[110,119,129];
  doc.setFillColor(...navy);doc.rect(0,0,W,8,'F');
- try{const L=await logoData();const h=62;doc.addImage(L.d,'PNG',40,30,L.w*h/L.h,h)}catch(e){doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(...red);doc.text('ELITE FITNESS',40,60)}
+ try{const L=await logoData();const h=62;doc.addImage(L.d,'JPEG',40,30,L.w*h/L.h,h)}catch(e){doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(...red);doc.text('ELITE FITNESS',40,60)}
  doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...navy);doc.text(o.title,W-40,56,{align:'right'});
  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...mut);doc.text('No: '+o.no,W-40,74,{align:'right'});doc.text('Date: '+o.date,W-40,88,{align:'right'});
  let y=124;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text(g.name||'Elite Fitness',40,y);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...mut);

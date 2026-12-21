@@ -1,12 +1,19 @@
 // One service worker for the whole site: landing page (/) and the app (/app/).
-const V='eft-v59';
-const SHELL=['./','index.html','mark.png','logo.png','icon-192.png','img/app-home.jpg','img/app-diet.jpg','img/app-progress.jpg','img/app-workout.jpg','img/before-sample.jpg','img/after-sample.jpg',
- 'app/','app/index.html','app/config.js','app/supabase.js','app/exercises.json','app/foods.json','app/logo.png','app/logo-dark.png','app/mark.png','app/mark-dark.png','app/thumbs.jpg','app/icon-192.png','app/icon-512.png','app/manifest.json'];
+const V='eft-v60';
+// Big files that rarely change live in their own cache, so a version bump does not download them again.
+// Bump MEDIA only when a video, thumbs.jpg, a library or a site image is replaced.
+const MEDIA='eft-media-1';
+const isMedia=p=>p.includes('/v/')||/\/(thumbs\.jpg|jspdf\.umd\.min\.js|qr\.js)$/.test(p)||p.startsWith('/img/');
+const SHELL=['./','index.html','mark.png','logo.png','icon-192.png',
+ 'app/','app/index.html','app/config.js','app/supabase.js','app/exercises.json','app/foods.json','app/logo.png','app/logo-dark.png','app/mark.png','app/mark-dark.png','app/icon-192.png','app/icon-512.png','app/manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+// On update: move any cached videos/images from old caches into MEDIA (no re-download), then drop old caches.
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=(await caches.keys()).filter(k=>k!==V&&k!==MEDIA);const m=await caches.open(MEDIA);
+  for(const k of ks){if(!k.startsWith('eft-v'))continue;try{const c=await caches.open(k);for(const r of await c.keys()){const p=new URL(r.url).pathname;if(isMedia(p)&&!(await m.match(r))){const res=await c.match(r);if(res)await m.put(r,res)}}}catch(x){}}
+  await Promise.all(ks.map(k=>caches.delete(k)));await self.clients.claim()})())});
 const inApp=u=>u.pathname.startsWith('/app/')||u.pathname==='/app';
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/bill/')||u.pathname.endsWith('.apk'))return;
-  if(u.pathname.includes('/v/')){e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:true});if(hit)return hit;const r=await fetch(e.request);if(r.ok&&r.status===200)c.put(e.request,r.clone());return r}));return}
+  if(isMedia(u.pathname)){e.respondWith(caches.open(MEDIA).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:true});if(hit)return hit;const r=await fetch(e.request);if(r.ok&&r.status===200)c.put(e.request,r.clone());return r}));return}
   e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(V).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match(inApp(u)?'app/index.html':'index.html'))))});
 
 // Push notifications. Links like "./#diet" open inside the app.
