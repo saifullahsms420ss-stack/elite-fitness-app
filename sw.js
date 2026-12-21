@@ -1,6 +1,6 @@
 // One service worker for the whole site: landing page (/) and the app (/app/).
-const V='eft-v39';
-const SHELL=['./','index.html','mark.png','logo.png','icon-192.png','img/app-home.jpg','img/app-diet.jpg','img/app-progress.jpg',
+const V='eft-v40';
+const SHELL=['./','index.html','mark.png','logo.png','icon-192.png','img/app-home.jpg','img/app-diet.jpg','img/app-progress.jpg','img/app-workout.jpg',
  'app/','app/index.html','app/config.js','app/supabase.js','app/exercises.json','app/foods.json','app/logo.png','app/logo-dark.png','app/mark.png','app/mark-dark.png','app/thumbs.jpg','app/icon-192.png','app/icon-512.png','app/manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
