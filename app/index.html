@@ -449,7 +449,17 @@ h2{font-size:21px}h3{font-size:17px}
 nav.tabs::after{font:800 15px/1 "Inter Tight",sans-serif!important;letter-spacing:.04em!important}
 .excard h3{letter-spacing:-.02em!important}
 
-.sgo button{text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s;min-height:0}.sgo button:hover{transform:translateY(-2px);box-shadow:0 8px 20px -12px rgba(15,34,54,.4)}.sgo button:active{transform:scale(.97)}.sgo b,.sgo span{display:block}
+.sgo button{background:#fff;border:1px solid rgba(15,34,54,.07);border-radius:14px;padding:8px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s;min-height:0}.sgo button:hover{transform:translateY(-2px);box-shadow:0 8px 20px -12px rgba(15,34,54,.4)}.sgo button:active{transform:scale(.97)}.sgo b,.sgo span{display:block}
+
+/* polish v45 */
+a.btn,a.sbtn,a.chip{text-decoration:none!important}
+*{-webkit-tap-highlight-color:transparent}
+.card>h3:first-child{margin-bottom:4px}
+.card .row a.btn.gh{padding:8px 16px;min-height:38px;font-size:13px!important}
+input,select,textarea{border-radius:12px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--sky)!important;box-shadow:0 0 0 3px rgba(59,127,196,.15);outline:none}
+@media(min-width:960px){::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(15,34,54,.18);border-radius:10px;border:2px solid transparent;background-clip:content-box}}
+.toast,#toast{border-radius:999px!important}
 </style>
 </head>
 <body>
@@ -1132,7 +1142,7 @@ async function slidesDialog(){let list=[];try{const r=await sb.from('site_slides
   catch(err){e.target.disabled=false;m.style.color='var(--red)';m.textContent='Could not save: '+(err.message||err)}}})}
 function viewMe(v){const cs=clientList().filter(c=>c.role!=='coach');const paid=cs.filter(c=>subInfo(c.id).ok).length;
  v.innerHTML=`${meCard(true)}
- <div class="stats sgo"><button data-go="all"><b>${cs.length}</b><span>Clients ›</span></button><button data-go="ok"><b>${paid}</b><span>Active plans ›</span></button><button data-go="unpaid"><b>${cs.length-paid}</b><span>Unpaid ›</span></button></div></div>
+ <div class="stats sgo"><button data-go="all"><b>${cs.length}</b><span>Clients ›</span></button><button data-go="ok"><b>${paid}</b><span>Active ›</span></button><button data-go="unpaid"><b>${cs.length-paid}</b><span>Unpaid ›</span></button></div></div>
  ${gymCard()}
  <div class="card"><div class="row"><h3 class="sp">Gym details</h3><button class="sbtn" id="gym3">🏋️ Edit</button></div><p class="mut sm" style="margin:6px 0 0">Address, timings, prices, services and social links. Shown in the app, in WhatsApp invites and on the website.</p></div>
  <div class="card"><div class="row"><h3 class="sp">Website photos</h3><button class="sbtn" id="sld">🖼️ Manage</button></div><p class="mut sm" style="margin:6px 0 0">Testimonials, achievements and gym photos shown as a slider on theelitefit.in.</p></div>
