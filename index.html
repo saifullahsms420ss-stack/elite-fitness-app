@@ -233,6 +233,71 @@ nav.dk .btn{background:#f5f5f7;color:#05070b}
 .dev::after{content:"";position:absolute;right:-3px;top:27%;width:3px;height:11%;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#4a4d52,#b4b7bb)}
 @media(max-width:620px){.dev,.hero .dev{border-radius:40px;padding:3px}.dev img{border-width:7px;border-radius:37px}.dev::before{top:13px;height:14px}}
 @media(max-width:860px){.st .ph .dev{border-radius:30px;padding:3px}.st .ph .scr{border-width:5px;border-radius:27px}.st .ph .dev::before{top:10px;height:8px}}
+
+/* ===== Mobile browser redesign (v67): shorter page, calmer layout ===== */
+.sdev{display:none}
+@media(max-width:700px){
+body{padding-bottom:84px}
+section{padding:52px 0 0!important}
+h2{font-size:clamp(30px,8.6vw,38px)!important;line-height:1.06}
+.kick{font-size:11.5px}
+.sub,p.sub{font-size:15.5px!important;margin-bottom:20px}
+.hero{padding:86px 0 10px}
+.hero h1{font-size:clamp(46px,14vw,60px)!important;margin:16px 0 12px}
+.hero .lead{font-size:16px;margin-bottom:22px;padding:0 6px}
+.hero .cta{gap:10px}
+.stage{height:360px!important;margin-top:34px}
+.dev.c{width:178px!important}
+.dev.l,.dev.r{width:136px!important;top:54px!important}
+.dev,.hero .dev{border-radius:32px!important}
+.dev img{border-width:5px!important;border-radius:29px!important}
+.dev::before{top:10px!important;height:11px!important}
+.fade-out{height:48px}
+.stmt{padding:40px 0 0!important}
+.stmt p{font-size:27px!important;line-height:1.16;letter-spacing:-.025em}
+.stmt .sw{color:var(--navy2)!important}.stmt .sw.hl{color:var(--red)!important}
+#svcBox{grid-template-columns:1fr!important;gap:8px}
+#svcBox .tile{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:start;padding:14px 14px;border-radius:18px}
+#svcBox .tile::after{display:none}
+#svcBox .tile .ic{grid-row:span 2;font-size:22px;width:44px;height:44px;border-radius:12px;background:#f1f4f9;display:grid;place-items:center;margin:0}
+#svcBox .tile h3{font-size:16.5px!important;margin:2px 0 2px}
+#svcBox .tile p{font-size:13.5px;margin:0;line-height:1.45}
+.bawrap{gap:18px!important}
+.bawrap .txt p{font-size:15.5px}
+.ba{max-height:420px}
+.story .center{margin-bottom:6px}
+.st .ph{display:none!important}
+.st .txt{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 16px;margin:0 -20px;padding-left:20px;scroll-padding-left:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.st .txt::-webkit-scrollbar{display:none}
+.st .txt .step{flex:0 0 76%;min-height:0!important;opacity:1!important;scroll-snap-align:start;background:#f4f6fa;border-radius:24px;padding:18px 16px 20px;text-align:left!important;align-items:flex-start!important;justify-content:flex-start}
+.st .txt .step:last-child{margin-right:20px}
+.st .txt .step h3{font-size:21px!important;margin:4px 0 6px}
+.st .txt .step p{font-size:14px!important;line-height:1.45}
+.sdev{display:block;width:62%;margin:0 auto 14px;padding:3px;border-radius:28px;background:linear-gradient(135deg,#d9dbde,#7c7f84 18%,#3a3c40 46%,#55585d 64%,#c3c6ca);box-shadow:0 24px 40px -24px rgba(15,34,54,.5)}
+.sdev img{display:block;width:100%;aspect-ratio:585/1000;object-fit:cover;object-position:top;border:5px solid #050506;border-radius:25px}
+.nums{row-gap:22px!important}
+.nums b{font-size:44px!important}
+.nums span{font-size:13.5px}
+.steps{margin-top:18px!important}
+.steps .tile{padding:44px 14px 16px!important}
+.steps .tile h3{font-size:17px!important}
+.coach{gap:16px!important}
+.coach .pic{aspect-ratio:16/9;border-radius:24px}
+.coach .pic img{width:34%}
+.coach li{font-size:15px}
+.plans{gap:8px!important}
+.plan{padding:20px 8px!important;border-radius:20px}
+.plan .pr{font-size:clamp(26px,8vw,34px)!important}
+.plan .per{font-size:12px}
+.note{font-size:13px}
+.trial{padding:40px 22px!important;border-radius:28px}
+.trial p{font-size:16px!important;margin-bottom:22px}
+.refer{padding:22px 18px!important}
+.contact{margin-top:18px!important;gap:10px}
+.map2,.map2 iframe{min-height:240px!important}
+footer{padding-bottom:20px}
+.mbar .btn{padding:13px 10px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -287,10 +352,10 @@ nav.dk .btn{background:#f5f5f7;color:#05070b}
   <div class="center"><div class="kick rv">The Elite Fitness app</div><h2 class="rv d1">Your gym, in your pocket</h2><p class="sub rv d2">Members get the app free with an active membership.</p></div>
   <div class="st">
     <div class="txt" id="steps">
-      <div class="step"><span class="n">01</span><h3>Plans from your coach</h3><p>Open the app and see today's workout. Your coach made it for you, so you never wonder what to do next.</p></div>
-      <div class="step"><span class="n">02</span><h3>Track every set</h3><p>Tap to log weight and reps, see your last numbers, and let the rest timer count down for you.</p></div>
-      <div class="step"><span class="n">03</span><h3>Eat to your goal</h3><p>Your daily diet with quantities, protein, carbs and calories, plus a reminder at every meal time.</p></div>
-      <div class="step"><span class="n">04</span><h3>Watch yourself grow</h3><p>Weekly and monthly charts, personal records and the muscles you trained, all in one place.</p></div>
+      <div class="step"><div class="sdev"><img src="img/app-home-v2.jpg" alt="" loading="lazy"></div><span class="n">01</span><h3>Plans from your coach</h3><p>Open the app and see today's workout. Your coach made it for you, so you never wonder what to do next.</p></div>
+      <div class="step"><div class="sdev"><img src="img/app-workout-v2.jpg" alt="" loading="lazy"></div><span class="n">02</span><h3>Track every set</h3><p>Tap to log weight and reps, see your last numbers, and let the rest timer count down for you.</p></div>
+      <div class="step"><div class="sdev"><img src="img/app-diet-v2.jpg" alt="" loading="lazy"></div><span class="n">03</span><h3>Eat to your goal</h3><p>Your daily diet with quantities, protein, carbs and calories, plus a reminder at every meal time.</p></div>
+      <div class="step"><div class="sdev"><img src="img/app-progress-v2.jpg" alt="" loading="lazy"></div><span class="n">04</span><h3>Watch yourself grow</h3><p>Weekly and monthly charts, personal records and the muscles you trained, all in one place.</p></div>
     </div>
     <div class="ph"><div class="glow" id="glow"></div><div class="dev"><div class="scr" id="scr">
       <img src="img/app-home-v2.jpg" alt="Home screen with today's plan" class="on"><img src="img/app-workout-v2.jpg" alt="Workout logging screen" loading="lazy"><img src="img/app-diet-v2.jpg" alt="Diet plan screen" loading="lazy"><img src="img/app-progress-v2.jpg" alt="Progress charts screen" loading="lazy">
