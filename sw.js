@@ -1,5 +1,5 @@
 // One service worker for the whole site: landing page (/) and the app (/app/).
-const V='eft-v67';
+const V='eft-v68';
 // Big files that rarely change live in their own cache, so a version bump does not download them again.
 // Bump MEDIA only when a video, thumbs.jpg, a library or a site image is replaced.
 const MEDIA='eft-media-1';
