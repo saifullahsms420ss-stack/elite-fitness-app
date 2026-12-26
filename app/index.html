@@ -634,6 +634,35 @@ h2{letter-spacing:-.025em}
 .tplb svg{width:26px;height:26px;color:var(--red);flex:none}.tplb span{flex:1;display:flex;flex-direction:column}.tplb small{color:var(--mut);font-size:12px}.tplb i{font-style:normal;color:var(--mut);font-size:20px}
 .tplr{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.tplu{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 2px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column}.tplu small{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icb svg{width:19px;height:19px}
+/* ===== Minimal v72 (Blinkit / District feel: flat white, hairlines, bold type) ===== */
+:root{--hair:#eceef1}
+body{background:#f6f7f9!important}
+.card{box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:16px!important;background:#fff!important}
+.card.rhot{border-left:1px solid var(--hair)!important}
+h1,h2{letter-spacing:-.025em}h2{font-size:21px}h3{letter-spacing:-.01em}
+.seg{background:#eef0f3!important;border-radius:12px!important;padding:3px!important;box-shadow:none!important}
+.seg button{border-radius:10px!important;font-weight:600}.seg button.on{background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;color:var(--ink)!important}
+nav.tabs{background:rgba(255,255,255,.97)!important;border:1px solid var(--hair)!important;box-shadow:0 4px 18px rgba(15,23,42,.06)!important}
+nav.tabs .pill{display:none!important}
+nav.tabs a{color:#8a919c!important;font-weight:500}nav.tabs a.on{color:var(--ink)!important;font-weight:700}
+nav.tabs a.on svg{stroke-width:2.3}
+.chip{border-radius:999px}
+.hhd{margin:16px 2px 12px}.hhd h1{font-size:27px;font-weight:800;margin:2px 0 0;line-height:1.15}
+.mtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.mt b{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1}.mt b i{font-style:normal;font-size:15px;color:var(--mut);font-weight:600;margin-left:2px}
+.mt span{font-size:12.5px;color:var(--mut);font-weight:500}.mt.hot{border-color:#ffd0cc;background:#fff7f6}.mt.hot b{color:var(--red)}
+.mt small.up{color:#16a34a;font-weight:700}.mt small.dn{color:#dc2626;font-weight:700}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}.sec h3{margin:0;font-size:17px;font-weight:800}.sec a{color:var(--sky,#3b7fc4);text-decoration:none;font-weight:600}
+.sec select{width:auto;padding:4px 8px;font-size:13px;border-radius:10px}
+.card.lst{padding:4px 12px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--hair);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.arow:last-child{border-bottom:0}.arow .sp{min-width:0;display:flex;flex-direction:column}.arow .sp b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arow small{font-size:12px;color:var(--mut)}
+.arow .nm{display:flex;flex-direction:column;align-items:flex-end}.arow .nm b{font-size:17px;font-weight:800}
+.arow .rk{width:26px;height:26px;border-radius:8px;background:#f1f3f6;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.sd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#cbd5e1;vertical-align:middle;margin-left:4px}.sd.active{background:#22c55e}.sd.due{background:#f59e0b}.sd.unpaid,.sd.expired{background:#ef4444}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px}
+.backl{background:none;border:0;color:var(--sky,#3b7fc4);font:inherit;font-weight:600;padding:12px 2px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -785,7 +814,7 @@ addEventListener('resize',()=>movePill());
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.sbtn,.icb,.chip,nav.tabs a');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2;const sp=document.createElement('span');sp.className='rp';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)},{passive:true});
 let lastTab=null,animT;function render(){document.body.classList.toggle('noauth',!authUser);renderWho();const v=$('#view');
  if(!authUser){viewLogin(v);return}
- const t=tab();if(t!==lastTab){lastTab=t;v.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>v.classList.remove('anim'),900)}document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+ const t=tab();if(t!==lastTab){if(lastTab==='progress')S.progOne=false;lastTab=t;v.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>v.classList.remove('anim'),900)}document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
  if(S.mode==='loading'){v.innerHTML='<div class="skel" style="height:120px;margin-top:14px"></div><div class="skel" style="height:84px"></div><div class="skel" style="height:84px"></div><div class="skel" style="height:84px"></div>';return}
  if(!coach&&me&&!subInfo(me.id).ok&&(S.mode==='online'||S.subs[me.id])){document.querySelectorAll('#tabs a').forEach(a=>a.classList.remove('on'));viewLocked(v);return}
  if(!coach&&me&&S.mode==='online'&&!me.phone&&!$('#ph')){setTimeout(()=>{if(!$('#ph'))askPhone(true)},300)}
@@ -894,7 +923,7 @@ function workoutCard(w){const st=wStats(w);const prs=prsFor(w);const names=(w.ex
  return `<button class="card feed wk" data-w="${esc(w.id)}"><div class="row"><div class="sp"><h3>${esc(w.title||'Workout')}</h3><div class="mut xs">${esc(ago(w.start))} · ${esc(fmtTime(w.start))}</div></div>${prs.length?`<span class="tag pr">${prs.length} PR</span>`:''}</div>
  <div class="stats"><div><b>${fmtDur(st.dur)}</b><span>Time</span></div><div><b>${fmtN(st.vol)} kg</b><span>Volume</span></div><div><b>${st.sets}</b><span>Sets</span></div></div>
  <div style="margin-top:8px">${names}${(w.ex||[]).length>4?`<div class="mut xs">+${w.ex.length-4} more exercises</div>`:''}</div></button>`}
-function viewHome(v){pushCardLater();const c=curClient();const ds=coach?[]:dList(c.id);const tdD=ds;const ws=wList(c.id);const now=Date.now();const wk=weekStart(now);const tw=ws.filter(w=>w.start>=wk);let vol=0,sets=0;tw.forEach(w=>{const s=wStats(w);vol+=s.vol;sets+=s.sets});
+function viewHome(v){if(admin)return viewCoachHome(v);pushCardLater();const c=curClient();const ds=coach?[]:dList(c.id);const tdD=ds;const ws=wList(c.id);const now=Date.now();const wk=weekStart(now);const tw=ws.filter(w=>w.start>=wk);let vol=0,sets=0;tw.forEach(w=>{const s=wStats(w);vol+=s.vol;sets+=s.sets});
  v.innerHTML=`${coach?'':faceStep()}<div class="card"><div class="row"><div class="sp lk" data-nav="progress" role="button" tabindex="0"><div class="mut sm">This week · ${esc(c.name)} ›</div><div class="big">${tw.length} workout${tw.length===1?'':'s'}</div><div class="mut sm">${fmtN(vol)} kg volume · ${sets} sets</div></div><button class="btn" id="go">${S.active?'Resume':'Start'} workout</button></div></div>
  ${S.active?`<div class="card row" style="border-color:var(--red)"><div class="sp"><b>Workout in progress</b><div class="mut xs">${esc(S.active.title)} · started ${esc(fmtTime(S.active.start))}</div></div><a class="btn" href="#workout">Resume</a></div>`:''}
  ${!S.active&&todayPlans(c.id).length?`<div class="card" style="border-color:var(--red)"><div class="mut sm">Today's plan${coach?' · '+esc(c.name):''}</div>${todayPlans(c.id).map(r=>`<div class="row" style="margin-top:8px"><b class="sp">${esc(r.name)}</b><button class="btn" data-tp="${esc(r.id)}">Start</button></div>`).join('')}</div>`:''}
@@ -1257,7 +1286,8 @@ const weekAgg=ws=>periodAgg(ws,weekStart);
 const pct=(a,b)=>b?Math.round((a-b)/b*100):null;
 const dl=(a,b)=>{const p=pct(a,b);return p===null?'<span class="delta mut">–</span>':`<span class="delta ${p>=0?'up':'dn2'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`};
 const pLabel=(k,m)=>m==='w'?'Week of '+new Date(k).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):new Date(k).toLocaleDateString(undefined,{month:'long',year:'numeric'});
-function viewProgress(v){const c=curClient();const ws=wList(c.id);const isW=pMode==='w';const keyf=isW?weekStart:monthStart,prev=isW?prevWeek:prevMonth;const agg=periodAgg(ws,keyf);const cur=keyf(Date.now());const last=prev(cur);
+function viewProgress(v){if(admin&&!S.progOne)return viewTeamProgress(v);viewProgressOne(v);if(admin){v.insertAdjacentHTML('afterbegin','<button class="backl" id="pback">‹ All members</button>');$('#pback').onclick=()=>{S.progOne=false;render();window.scrollTo(0,0)}}}
+function viewProgressOne(v){const c=curClient();const ws=wList(c.id);const isW=pMode==='w';const keyf=isW?weekStart:monthStart,prev=isW?prevWeek:prevMonth;const agg=periodAgg(ws,keyf);const cur=keyf(Date.now());const last=prev(cur);
  const z={vol:0,dur:0,sets:0,reps:0,n:0,ws:[]};const A=agg[cur]||z,B=agg[last]||z;
  const ks=[cur];for(let i=0;i<11;i++)ks.unshift(prev(ks[0]));const bars=ks.map(k=>agg[k]||{...z,k});
  const mx=Math.max(1,...bars.map(w=>w[pMetric]));
@@ -1354,10 +1384,48 @@ function viewCoach(v){pushCardLater();const cs=clientList().filter(c=>!isStaffRo
   <button class="lnk" data-pick="${esc(s.c.id)}" data-to="progress" style="display:block;width:100%;text-align:left;padding:0;color:inherit;font-weight:inherit;text-decoration:none"><div class="stats"${admin?'':' style="display:none"'}>${''}<div><b>${s.a.n}</b><span>This week ${dl(s.a.n,s.b.n)}</span></div><div><b>${fmtN(s.a.vol)} kg</b><span>Volume ${dl(s.a.vol,s.b.vol)}</span></div><div><b>${fmtN(s.b.vol)} kg</b><span>Last week</span></div></div></button>
   <div class="cact"><button class="btn" data-pick="${esc(s.c.id)}" data-to="workout" data-add="1" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">+ Plan</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="workout" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Plans (${rList(s.c.id).length})</button>${admin?`<button class="btn gh" data-pick="${esc(s.c.id)}" data-to="diet" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Diet (${dList(s.c.id).length})</button><button class="btn gh" data-pick="${esc(s.c.id)}" data-to="progress" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Progress</button>`:''}</div></div>`}).join('');
   v.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDialog(b.dataset.sub));
-  v.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;ls.set('eft:cur',S.cur);location.hash='#'+(b.dataset.to||'progress');if(b.dataset.add)setTimeout(()=>openSheet({k:'r',id:null}),150)})};
+  v.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pick;if((b.dataset.to||'progress')==='progress')S.progOne=true;ls.set('eft:cur',S.cur);location.hash='#'+(b.dataset.to||'progress');if(b.dataset.add)setTimeout(()=>openSheet({k:'r',id:null}),150)})};
  v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
  v.querySelectorAll('[data-cf2]').forEach(b=>b.onclick=()=>{cf=b.dataset.cf2;v.querySelectorAll('[data-cf]').forEach(x=>x.classList.toggle('on',x.dataset.cf===cf));draw();const n=$('#cfn');if(n)n.textContent={trained:'Showing: trained this week',idle:'Showing: inactive 7+ days',unpaid:'Showing: unpaid, expired or due soon'}[cf]||'';$('#cl').scrollIntoView({behavior:'smooth',block:'start'})});
  $('#tplA').onclick=()=>tplDialog();if(admin){bindClaims(v);$('#inv').onclick=inviteDialog;$('#ann').onclick=annDialog;$('#gym').onclick=()=>gymDialog(false)}if(sums.length)draw();$('#cq').oninput=e=>{cq=e.target.value;draw()}}
+
+/* ---------- v72 coach home + members progress ---------- */
+const members=()=>clientList().filter(c=>!isStaffRole(c.role));
+function hello(){const h=+new Date().toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'Asia/Kolkata'});return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function viewCoachHome(v){pushCardLater();const ms=members();const now=Date.now();const t0=new Date();t0.setHours(0,0,0,0);
+ const all=ms.flatMap(c=>wList(c.id).slice(0,8).map(w=>({w,c})));const today=all.filter(x=>x.w.start>=+t0);const recent=all.sort((a,b)=>b.w.start-a.w.start).slice(0,6);
+ const inGym=hasDev()?todayIn().length:null;const due=ms.filter(c=>subInfo(c.id).state==='due').length;const appr=(S.claims||[]).length;const po=pendingN();
+ const tile=(k,n,l,go,hot)=>`<button class="mt${hot&&n?' hot':''}" data-go="${go}" data-k="${k}"><b>${n}</b><span>${l}</span></button>`;
+ v.innerHTML=`<div class="hhd"><div class="xs mut">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</div><h1>${hello()}, ${esc((me.name||'Coach').split(' ')[0])}</h1></div>
+ <div class="mtg">${tile('orders',po,'Pending orders','#shop',1)}${tile('appr',appr,'Payments to approve','#clients',1)}${tile('due',due,'Renewals in 3 days','#clients',1)}${inGym===null?tile('today',today.length,'Trained today','#progress'):tile('gym',inGym,'In the gym today','#gym')}</div>
+ ${greetCard()}
+ <div class="sec"><h3>Today</h3><span class="xs mut">${today.length} workout${today.length===1?'':'s'}</span></div>
+ <div class="card lst">${today.length?today.map(x=>actRow(x)).join(''):'<p class="mut sm" style="margin:0">No workouts logged yet today.</p>'}</div>
+ <div class="sec"><h3>Recent activity</h3><a class="xs" href="#progress">All members ›</a></div>
+ <div class="card lst">${recent.length?recent.map(x=>actRow(x)).join(''):'<p class="mut sm" style="margin:0">Workouts your members log will show here.</p>'}</div>`;
+ v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='due'){cf='due';cq=''}location.hash=b.dataset.go});
+ v.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pp;ls.set('eft:cur',S.cur);S.progOne=true;location.hash='#progress'})}
+function actRow({w,c}){const st=wStats(w);return `<button class="arow" data-pp="${esc(c.id)}"><span class="av">${esc(c.name.slice(0,1).toUpperCase())}</span><span class="sp"><b>${esc(c.name)}</b><small>${esc(w.title||'Workout')} · ${fmtN(st.vol)} kg · ${st.sets} sets</small></span><small class="mut">${esc(ago(w.start))}</small></button>`}
+let tpMode='w',tpSort='act';
+function viewTeamProgress(v){const ms=members();const now=Date.now();const isW=tpMode==='w';const a0=isW?weekStart(now):monthStart(now),b0=isW?prevWeek(a0):prevMonth(a0);
+ const rows=ms.map(c=>{const ws=wList(c.id);let n=0,vol=0,pn=0,pvol=0;for(const w of ws){if(w.start>=a0){n++;vol+=wStats(w).vol}else if(w.start>=b0){pn++;pvol+=wStats(w).vol}else break}
+  const vis=(S.att||[]).filter(x=>x.user_id===c.id&&new Date(x.at).getTime()>=a0);const vd=new Set(vis.map(x=>dayIST(new Date(x.at).getTime()))).size;return {c,n,vol,pn,pvol,last:ws[0]?ws[0].start:0,vd,st:subInfo(c.id).state}});
+ const T=k=>rows.reduce((t,r)=>t+r[k],0);const trained=rows.filter(r=>r.n).length;const active=rows.filter(r=>['active','due'].includes(r.st)).length;const idle=rows.filter(r=>!r.last||now-r.last>7*DAY);
+ const pct=(a,b)=>b?Math.round((a-b)/b*100):a?100:0;const dl=(a,b)=>{const d=pct(a,b);return `<small class="${d>0?'up':d<0?'dn':''}">${d>0?'▲':d<0?'▼':'•'} ${Math.abs(d)}%</small>`};
+ const top=[...rows].filter(r=>r.n).sort((x,y)=>y.n-x.n||y.vol-x.vol).slice(0,5);
+ const sorted=[...rows].sort(tpSort==='name'?(x,y)=>x.c.name.localeCompare(y.c.name):tpSort==='low'?(x,y)=>x.n-y.n||x.last-y.last:(x,y)=>y.n-x.n||y.vol-x.vol);
+ const L=isW?'week':'month';
+ v.innerHTML=`<div class="hhd"><h1>Members progress</h1><div class="xs mut">${ms.length} members · this ${L} vs last ${L}</div></div>
+ <div class="seg" id="tpm"><button data-m="w" class="${isW?'on':''}">This week</button><button data-m="m" class="${isW?'':'on'}">This month</button></div>
+ <div class="mtg"><div class="mt"><b>${trained}<i>/${ms.length}</i></b><span>Trained</span></div><div class="mt"><b>${T('n')}</b><span>Workouts ${dl(T('n'),T('pn'))}</span></div><div class="mt"><b>${fmtN(T('vol')/1000)}<i>t</i></b><span>Volume lifted ${dl(T('vol'),T('pvol'))}</span></div><div class="mt"><b>${active}</b><span>Active plans</span></div></div>
+ ${top.length?`<div class="sec"><h3>Top this ${L}</h3></div><div class="card lst">${top.map((r,i)=>`<button class="arow" data-pp="${esc(r.c.id)}"><span class="rk">${i+1}</span><span class="sp"><b>${esc(r.c.name)}</b><small>${r.n} workout${r.n>1?'s':''} · ${fmtN(r.vol)} kg</small></span>${i<3?['🥇','🥈','🥉'][i]:''}</button>`).join('')}</div>`:''}
+ ${idle.length?`<div class="sec"><h3>Need a push</h3><span class="xs mut">${idle.length} inactive 7+ days</span></div><div class="chips">${idle.slice(0,12).map(r=>`<button class="chip" data-pp="${esc(r.c.id)}">${esc(r.c.name.split(' ')[0])}${r.last?' · '+esc(ago(r.last)):''}</button>`).join('')}</div>`:''}
+ <div class="sec"><h3>All members</h3><select id="tps" aria-label="Sort"><option value="act">Most active</option><option value="low">Least active</option><option value="name">Name</option></select></div>
+ <div class="card lst">${sorted.length?sorted.map(r=>`<button class="arow" data-pp="${esc(r.c.id)}"><span class="av">${esc(r.c.name.slice(0,1).toUpperCase())}</span><span class="sp"><b>${esc(r.c.name)} <em class="sd ${r.st}"></em></b><small>${r.last?'Last '+esc(ago(r.last)):'No workouts yet'}${r.vd?' · '+r.vd+' gym day'+(r.vd>1?'s':''):''}</small></span><span class="nm"><b>${r.n}</b><small>${fmtN(r.vol)} kg</small></span></button>`).join(''):'<p class="mut sm" style="margin:0">No members yet.</p>'}</div>
+ <p class="xs mut" style="margin:8px 4px">Tap a member to see their full progress, body weight and history.</p>`;
+ $('#tps').value=tpSort;$('#tps').onchange=e=>{tpSort=e.target.value;render()};
+ v.querySelectorAll('#tpm [data-m]').forEach(b=>b.onclick=()=>{tpMode=b.dataset.m;render()});
+ v.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pp;ls.set('eft:cur',S.cur);S.progOne=true;render();window.scrollTo(0,0)})}
 
 // Website slides (testimonials / achievements / gym photos) shown on the landing page
 const SLK={testimonial:'Testimonial',achievement:'Achievement',gallery:'Gym photo'};
@@ -1508,7 +1576,7 @@ function statusRow(c){const st=streakOf(c.id);const bg=badgesOf(c.id);const on=b
    ${nx?`<div class="nxt"><span>Next: ${esc(nx.t)}</span><em>${short(nx.v)}/${short(nx.goal)}</em></div><div class="pbar"><i style="width:${Math.round(nx.p*100)}%"></i></div>`:'<div class="nxt"><span>All badges earned 👑</span></div>'}</div>
   <div class="pmed">${on.length?`<div class="stk">${on.slice(-3).reverse().map(b=>medal(b,'xs')).join('')}</div>`:''}<span class="pl"><b>${on.length}</b>/${bg.length} badges ›</span></div>
  </button>`}
-function addHome(v){const c=curClient();if(!c)return;const f=v.firstElementChild;if(!f)return;f.insertAdjacentHTML('afterend',statusRow(c))}
+function addHome(v){if(admin)return;const c=curClient();if(!c)return;const f=v.firstElementChild;if(!f)return;f.insertAdjacentHTML('afterend',statusRow(c))}
 function badgesDialog(c){const bg=badgesOf(c.id);const st=streakOf(c.id);const n=bg.filter(b=>b.on).length;
  dialog(`<div class="bhero"><div class="bh1"><span class="fl">🔥</span><div><b class="gold">${st.cur}</b><span>week streak</span></div></div><div class="bh2"><div><b>${st.best}</b><span>best streak</span></div><div><b>${n}/${bg.length}</b><span>badges</span></div></div>
   <div class="wks big">${st.w8.map(w=>`<i class="${w.on?'on':''} ${w.now?'now':''}"></i>`).join('')}</div><p>Last 8 weeks · train at least once a week to keep your streak</p></div>
@@ -1698,7 +1766,7 @@ const cart=()=>ls.get('eft:cart',{});
 const setCart=c=>ls.set('eft:cart',c);
 const menuOn=cat=>(S.menu||[]).filter(m=>m.active&&m.cat===cat).sort((a,b)=>(a.sort||0)-(b.sort||0)||a.name.localeCompare(b.name));
 const shopKey=()=>ck()+':shop';
-async function loadShop(){if(!sb)return;try{const fresh=Date.now()-(ls.get('eft:menuAt',0)||0)<3600e3&&(S.menu||[]).length;const since=new Date(Date.now()-90*DAY).toISOString();
+async function loadShop(){if(!sb)return;try{const fresh=Date.now()-(ls.get('eft:menuAt',0)||0)<60e3&&(S.menu||[]).length;/* v72: menu is tiny (~30 rows); refresh after 1 min so price edits reach everyone */const since=new Date(Date.now()-90*DAY).toISOString();
  const [m,o]=await Promise.all([fresh?Promise.resolve(S.menu):fetchAll('menu_items'),fetchPages(()=>sb.from('orders').select('*').or('status.eq.pending,created_at.gte.'+since).order('no',{ascending:false}))]);if(!fresh)ls.set('eft:menuAt',Date.now());S.menu=m||[];S.orders=(o||[]).sort((a,b)=>b.no-a.no);ls.set(shopKey(),{menu:S.menu,orders:S.orders});renderWho()}catch(e){}}
 const pendingN=()=>(S.orders||[]).filter(o=>o.status==='pending').length;
 
@@ -1713,7 +1781,7 @@ function orderCard(o,forCoach){const c=S.clients[o.user_id]||{};const st={pendin
  <div class="row otot"><span class="sp xs mut">${payTx}</span><b>${rs(o.total)}</b></div>
  ${forCoach?(pend?`<div class="oacts">${admin?'':'<!--'}<button class="ib no" data-ocan="${o.id}" aria-label="Cancel order" title="Cancel">✕</button>${admin?'':'-->'}<button class="ib yes" data-odone="${o.id}" aria-label="Delivered, mark done" title="Done">✓</button></div>`:o.status==='done'?`<div class="oacts"><button class="sbtn" data-oinv="${o.id}">📄 Invoice</button></div>`:''):(pend?`<div class="oacts">${upiOn()&&!o.claimed_at&&!o.paid_at?`<button class="sbtn ok" data-opay="${o.id}">💳 Pay by UPI</button>`:''}<button class="ib no" data-ocan="${o.id}" aria-label="Cancel order" title="Cancel">✕</button></div>`:o.invoice_url?`<div class="oacts"><a class="sbtn" href="${esc(o.invoice_url)}" target="_blank" rel="noopener">📄 Invoice</a></div>`:'')}</div>`}
 
-function viewShop(v){if(coach)return viewOrders(v);const mine=(S.orders||[]).filter(o=>o.user_id===me.id);
+function viewShop(v){if(coach)return viewOrders(v);if(Date.now()-(ls.get('eft:menuAt',0)||0)>60e3&&!S.menuBusy){S.menuBusy=1;loadShop().finally(()=>{S.menuBusy=0;if(tab()==='shop'&&!$('#dlg').innerHTML)render()})}const mine=(S.orders||[]).filter(o=>o.user_id===me.id);
  const draw=()=>{const ci=cartInfo();const list=shopSeg==='mine'?null:menuOn(shopSeg);
   v.innerHTML=`<h2 style="margin:14px 0 4px">Shop</h2><p class="mut sm" style="margin:0 0 8px">Order here, then pay and collect at the counter.</p>
   <div class="seg sseg"><button data-sg="food" class="${shopSeg==='food'?'on':''}">Food</button><button data-sg="supp" class="${shopSeg==='supp'?'on':''}">Supplements</button><button data-sg="recovery" class="${shopSeg==='recovery'?'on':''}">Recovery</button><button data-sg="mine" class="${shopSeg==='mine'?'on':''}">Orders${mine.length?' ('+mine.length+')':''}</button></div>
@@ -1748,6 +1816,7 @@ function quickBuy(id){const m=(S.menu||[]).find(x=>x.id===id);if(!m)return;let q
    placeOrder([{id:m.id,n:m.name,p:+m.price,q}],b.dataset.opay,d.querySelector('#onote').value.trim(),sl&&sl.value,b,close)});
   d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,Math.min(20,q+(+b.dataset.q)));d.querySelector('#qbq').textContent=q;d.querySelector('#qbt').textContent=rs(q*m.price);d.querySelector('#qbb').innerHTML=payBtns(q*m.price);bind()});bind()})}
 async function placeOrder(items,pay,note,slot,b,done){if(b){b.disabled=true;const t=b.querySelector('b');if(t)t.textContent='Placing…'}
+ try{const {data:cur}=await sb.from('menu_items').select('id,price,active').in('id',items.map(i=>i.id));let ch=0;(cur||[]).forEach(m=>{const it=items.find(i=>String(i.id)===String(m.id));if(it&&+it.p!==+m.price){it.p=+m.price;ch++}const mm=(S.menu||[]).find(x=>String(x.id)===String(m.id));if(mm)mm.price=m.price});if(ch)toast('Prices updated to the latest menu')}catch(e){}
  const total=items.reduce((t,i)=>t+i.p*i.q,0);
  const row={user_id:me.id,items:items.map(({c,...x})=>x),total,note:note||null,pay,slot:slot?new Date(slot).toISOString():null};
  const {data,error}=await sb.from('orders').insert(row).select().single();
