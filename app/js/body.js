@@ -54,18 +54,19 @@ function badgeStats(id){const ws=wList(id);const key=ws.length+':'+(ws[0]?ws[0].
  const wk={};let vol=0,early=0,prs=0;for(const w of ws){const k=weekStart(w.start);wk[k]=(wk[k]||0)+1;vol+=wStats(w).vol;if(new Date(w.start).getHours()<7)early++;try{prs+=prsFor(w).length}catch(e){}}
  const s={n:ws.length,maxWeek:Math.max(0,...Object.values(wk)),best:streakOf(id).best,early,vol,prs};_bc[id]={key,s};return s}
 const badgesOf=id=>{const s=badgeStats(id);return BADGES.map(b=>{const v=+s[b[4]]||0;return {id:b[0],e:b[1],t:b[2],d:b[3],v,goal:b[5],on:v>=b[5],p:Math.min(1,v/b[5])}})};
-const medal=(b,sz)=>`<span class="med ${b.on?'':'off'} ${sz||''}"><i>${b.e}</i>${b.on?'':'<s>🔒</s>'}</span>`;
+const BIC={first:'target',w10:'trend',w25:'gym',w50:'shield',w100:'crown',busy:'cal',s4:'flame',s12:'zap',early:'sun',v10:'weight',v100:'peak',pr10:'trophy'};
+const medal=(b,sz)=>`<span class="med ${b.on?'':'off'} ${sz||''}"><i>${SI[BIC[b.id]]||b.e}</i>${b.on?'':`<s>${SI.lock}</s>`}</span>`;
 const short=n=>n>=1e4?Math.round(n/1e3)+'k':Math.round(n).toLocaleString('en-IN');
 function statusRow(c){const st=streakOf(c.id);const bg=badgesOf(c.id);const on=bg.filter(b=>b.on);const nx=bg.filter(b=>!b.on).sort((a,b)=>b.p-a.p)[0];
  return `<button class="prem" data-bdg aria-label="Streak and badges">
-  <div class="pfl"><span class="fl">🔥</span><b class="gold">${st.cur}</b><span class="pl">week streak</span></div>
+  <div class="pfl"><span class="fl">${SI.flame}</span><b class="gold">${st.cur}</b><span class="pl">week streak</span></div>
   <div class="pmid"><div class="wks">${st.w8.map(w=>`<i class="${w.on?'on':''} ${w.now?'now':''}"></i>`).join('')}</div>
    ${nx?`<div class="nxt"><span>Next: ${esc(nx.t)}</span><em>${short(nx.v)}/${short(nx.goal)}</em></div><div class="pbar"><i style="width:${Math.round(nx.p*100)}%"></i></div>`:'<div class="nxt"><span>All badges earned 👑</span></div>'}</div>
   <div class="pmed">${on.length?`<div class="stk">${on.slice(-3).reverse().map(b=>medal(b,'xs')).join('')}</div>`:''}<span class="pl"><b>${on.length}</b>/${bg.length} badges ›</span></div>
  </button>`}
 function addHome(v){if(admin)return;const c=curClient();if(!c)return;const f=v.querySelector('.tday')||v.querySelector('.hhd')||v.firstElementChild;if(!f)return;f.insertAdjacentHTML('afterend',statusRow(c))}
 function badgesDialog(c){const bg=badgesOf(c.id);const st=streakOf(c.id);const n=bg.filter(b=>b.on).length;
- dialog(`<div class="bhero"><div class="bh1"><span class="fl">🔥</span><div><b class="gold">${st.cur}</b><span>week streak</span></div></div><div class="bh2"><div><b>${st.best}</b><span>best streak</span></div><div><b>${n}/${bg.length}</b><span>badges</span></div></div>
+ dialog(`<div class="bhero"><div class="bh1"><span class="fl">${SI.flame}</span><div><b class="gold">${st.cur}</b><span>week streak</span></div></div><div class="bh2"><div><b>${st.best}</b><span>best streak</span></div><div><b>${n}/${bg.length}</b><span>badges</span></div></div>
   <div class="wks big">${st.w8.map(w=>`<i class="${w.on?'on':''} ${w.now?'now':''}"></i>`).join('')}</div><p>Last 8 weeks · train at least once a week to keep your streak</p></div>
  <h3 style="margin:14px 0 8px">Badges · ${esc(c.name)}</h3>
  <div class="bdg">${bg.map(b=>`<div class="${b.on?'':'off'}">${medal(b)}<b>${esc(b.t)}</b><i>${b.on?'Earned':esc(b.d)}</i>${b.on?'':`<div class="pbar sm"><i style="width:${Math.round(b.p*100)}%"></i></div>`}</div>`).join('')}</div>

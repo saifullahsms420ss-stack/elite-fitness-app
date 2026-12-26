@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"><script>try{localStorage.removeItem("eft:mode")}catch(e){}</script>
+<html lang="en" data-theme="dark"><script>/* v2.0 theme: dark (default), light or auto, set before paint */
+window.eftTheme=function(m){try{m=m||localStorage.getItem("eft:theme")||"dark"}catch(e){m="dark"}var t=m==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m;document.documentElement.setAttribute("data-theme",t);var c=document.querySelector('meta[name=theme-color]');if(c)c.content=t==="light"?"#eef1f6":"#0b0f14";return m};eftTheme();try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){eftTheme()})}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#0b0f14"><script>eftTheme()</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
@@ -12,7 +13,7 @@
 <title>Elite Fitness Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=84">
+<link rel="stylesheet" href="css/app.css?v=2.0.0">
 </head>
 <body>
 <div id="app">
@@ -39,19 +40,19 @@
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 
-<script src="js/core.js?v=84"></script>
-<script src="js/subs.js?v=84"></script>
-<script src="js/home.js?v=84"></script>
-<script src="js/workout.js?v=84"></script>
-<script src="js/diet.js?v=84"></script>
-<script src="js/notify.js?v=84"></script>
-<script src="js/progress.js?v=84"></script>
-<script src="js/coach.js?v=84"></script>
-<script src="js/boot.js?v=84"></script>
-<script src="js/body.js?v=84"></script>
-<script src="js/pay.js?v=84"></script>
-<script src="js/face.js?v=84"></script>
-<script src="js/shop.js?v=84"></script>
-<script src="js/main.js?v=84"></script>
+<script src="js/core.js?v=2.0.0"></script>
+<script src="js/subs.js?v=2.0.0"></script>
+<script src="js/home.js?v=2.0.0"></script>
+<script src="js/workout.js?v=2.0.0"></script>
+<script src="js/diet.js?v=2.0.0"></script>
+<script src="js/notify.js?v=2.0.0"></script>
+<script src="js/progress.js?v=2.0.0"></script>
+<script src="js/coach.js?v=2.0.0"></script>
+<script src="js/boot.js?v=2.0.0"></script>
+<script src="js/body.js?v=2.0.0"></script>
+<script src="js/pay.js?v=2.0.0"></script>
+<script src="js/face.js?v=2.0.0"></script>
+<script src="js/shop.js?v=2.0.0"></script>
+<script src="js/main.js?v=2.0.0"></script>
 </body>
 </html>
