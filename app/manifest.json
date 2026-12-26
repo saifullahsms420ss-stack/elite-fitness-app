@@ -3,8 +3,8 @@
  "short_name": "Elite Fitness",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#f5f7fa",
- "theme_color": "#ffffff",
+ "background_color": "#0b0f14",
+ "theme_color": "#0b0f14",
  "icons": [
   {
    "src": "icon-192.png",

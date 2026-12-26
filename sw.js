@@ -1,11 +1,11 @@
 // One service worker for the whole site: landing page (/) and the app (/app/).
-const V='eft-v83';
+const V='eft-v84';
 // Big files that rarely change live in their own cache, so a version bump does not download them again.
 // Bump MEDIA only when a video, thumbs.jpg, a library or a site image is replaced.
 const MEDIA='eft-media-1';
 const isMedia=p=>p.includes('/v/')||/\/(thumbs\.jpg|jspdf\.umd\.min\.js|xlsx\.mini\.min\.js|qr\.js)$/.test(p)||p.startsWith('/img/');
 const SHELL=['./','index.html','mark.png','logo.png','icon-192.png',
- 'app/','app/index.html','app/config.js','app/supabase.js','app/exercises.json','app/foods.json','app/logo.png','app/logo-dark.png','app/mark.png','app/mark-dark.png','app/icon-192.png','app/icon-512.png','app/manifest.json'];
+ 'app/','app/index.html','app/config.js','app/supabase.js','app/exercises.json','app/foods.json','app/logo.png','app/logo-dark.png','app/mark.png','app/mark-dark.png','app/icon-192.png','app/icon-512.png','app/manifest.json','app/css/app.css','app/js/core.js','app/js/subs.js','app/js/home.js','app/js/workout.js','app/js/diet.js','app/js/notify.js','app/js/progress.js','app/js/coach.js','app/js/boot.js','app/js/body.js','app/js/pay.js','app/js/face.js','app/js/shop.js','app/js/main.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 // On update: move any cached videos/images from old caches into MEDIA (no re-download), then drop old caches.
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=(await caches.keys()).filter(k=>k!==V&&k!==MEDIA);const m=await caches.open(MEDIA);
