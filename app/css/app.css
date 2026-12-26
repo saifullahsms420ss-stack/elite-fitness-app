@@ -733,3 +733,6 @@ header.top{background:rgba(11,15,20,.55)!important;-webkit-backdrop-filter:blur(
 .fmk{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;margin-right:2px}.fmk svg{width:17px;height:17px}
 .fmk.ok{color:#22c55e;background:rgba(34,197,94,.12)}.fmk.need{color:#f59e0b;background:rgba(245,158,11,.12)}
 .fmk.off{color:var(--mut);background:var(--card2)}
+/* 2.0.1: no empty header box on laptop, glow background fills the whole page */
+body{background:transparent!important}
+@media (min-width:960px){header.top{display:none!important}}
