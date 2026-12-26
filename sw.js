@@ -1,9 +1,9 @@
 // One service worker for the whole site: landing page (/) and the app (/app/).
-const V='eft-v72';
+const V='eft-v73';
 // Big files that rarely change live in their own cache, so a version bump does not download them again.
 // Bump MEDIA only when a video, thumbs.jpg, a library or a site image is replaced.
 const MEDIA='eft-media-1';
-const isMedia=p=>p.includes('/v/')||/\/(thumbs\.jpg|jspdf\.umd\.min\.js|qr\.js)$/.test(p)||p.startsWith('/img/');
+const isMedia=p=>p.includes('/v/')||/\/(thumbs\.jpg|jspdf\.umd\.min\.js|xlsx\.mini\.min\.js|qr\.js)$/.test(p)||p.startsWith('/img/');
 const SHELL=['./','index.html','mark.png','logo.png','icon-192.png',
  'app/','app/index.html','app/config.js','app/supabase.js','app/exercises.json','app/foods.json','app/logo.png','app/logo-dark.png','app/mark.png','app/mark-dark.png','app/icon-192.png','app/icon-512.png','app/manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});

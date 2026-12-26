@@ -1407,6 +1407,31 @@ function viewCoachHome(v){pushCardLater();const ms=members();const now=Date.now(
  v.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pp;ls.set('eft:cur',S.cur);S.progOne=true;location.hash='#progress'})}
 function actRow({w,c}){const st=wStats(w);return `<button class="arow" data-pp="${esc(c.id)}"><span class="av">${esc(c.name.slice(0,1).toUpperCase())}</span><span class="sp"><b>${esc(c.name)}</b><small>${esc(w.title||'Workout')} · ${fmtN(st.vol)} kg · ${st.sets} sets</small></span><small class="mut">${esc(ago(w.start))}</small></button>`}
 let tpMode='w',tpSort='act';
+const priceOf=pl=>{const P=(S.gym&&S.gym.prices)||{};return +P[pl]||+P.monthly||0};
+function moneyStats(){const ms=members();const today=isoD(Date.now());const m0=today.slice(0,7)+'-01';const mk=today.slice(0,7);
+ const rows=ms.map(c=>{const i=subInfo(c.id);const s=i.s||{};const amt=+s.amount||(s.status==='paid'&&s.plan&&s.plan!=='trial'?priceOf(s.plan):0);return {c,i,s,amt}});
+ const paidM=rows.filter(r=>r.s.status==='paid'&&r.s.plan!=='trial'&&String(r.s.start_date||'').slice(0,7)===mk);
+ const plansIn=paidM.reduce((t,r)=>t+r.amt,0);
+ const ordM=(S.orders||[]).filter(o=>o.status==='done'&&String(o.paid_at||o.done_at||o.created_at||'').slice(0,7)===mk);const shopIn=ordM.reduce((t,o)=>t+(+o.total||0),0);
+ const due=rows.filter(r=>['due','expired','unpaid'].includes(r.i.state)).map(r=>({...r,exp:priceOf(r.s.plan&&r.s.plan!=='trial'&&r.s.plan!=='lifetime'?r.s.plan:'monthly')})).sort((a,b)=>(a.i.left??-999)-(b.i.left??-999));
+ const active=rows.filter(r=>r.i.ok);
+ return {mk,m0,rows,paidM,plansIn,ordM,shopIn,due,dueAmt:due.reduce((t,r)=>t+r.exp,0),active,pendingOrd:(S.orders||[]).filter(o=>o.status==='pending').reduce((t,o)=>t+(+o.total||0),0)}}
+function moneyCard(M){if(!admin)return '';const mon=new Date().toLocaleDateString('en-IN',{month:'long'});
+ const st=r=>r.i.state==='due'?(r.i.left===0?'Ends today':'Ends in '+r.i.left+'d'):r.i.state==='expired'?'Expired '+fmtD(r.s.end_date):'Not paid';
+ return `<div class="sec"><h3>Money · ${esc(mon)}</h3><button class="sbtn" id="xls">⬇ Excel</button></div>
+ <div class="mtg"><div class="mt"><b>${rs(M.plansIn+M.shopIn)}</b><span>Collected this month</span></div><div class="mt"><b>${M.paidM.length}</b><span>Paid this month · ${rs(M.plansIn)}</span></div>
+ <div class="mt hot" data-dues role="button"><b>${rs(M.dueAmt)}</b><span>Due · ${M.due.length} member${M.due.length===1?'':'s'}</span></div><div class="mt"><b>${rs(M.shopIn)}</b><span>Shop sales · ${M.ordM.length} order${M.ordM.length===1?'':'s'}</span></div></div>
+ <div class="xs mut" style="margin:-4px 4px 8px">${M.active.length} active members${M.pendingOrd?' · '+rs(M.pendingOrd)+' in pending orders':''}</div>
+ ${M.due.length?`<div class="card lst" id="duel">${M.due.slice(0,6).map(r=>`<button class="arow" data-due="${esc(r.c.id)}"><span class="av">${esc(r.c.name.slice(0,1).toUpperCase())}</span><span class="sp"><b>${esc(r.c.name)}</b><small>${esc(st(r))}${r.s.plan?' · '+esc(PLANS[r.s.plan]?PLANS[r.s.plan][0]:r.s.plan):''}</small></span><span class="nm"><b>${rs(r.exp)}</b><small>Mark paid ›</small></span></button>`).join('')}${M.due.length>6?`<button class="arow" id="dmore" style="justify-content:center;color:var(--sky,#3b7fc4);font-weight:600">See all ${M.due.length} due</button>`:''}</div>`:''}`}
+function bindMoney(v,M){if(!admin)return;v.querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>subDialog(b.dataset.due));const dm=v.querySelector('#dmore');if(dm)dm.onclick=()=>{cf='unpaid';cq='';location.hash='#clients'};const dd=v.querySelector('[data-dues]');if(dd)dd.onclick=()=>{cf='unpaid';cq='';location.hash='#clients'};const x=v.querySelector('#xls');if(x)x.onclick=()=>exportXlsx(x)}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='xlsx.mini.min.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the Excel maker'));document.head.appendChild(s)})}
+async function exportXlsx(btn){btn.disabled=true;const t0=btn.textContent;btn.textContent='Preparing…';try{await loadXLSX();try{await loadShop()}catch(e){}const M=moneyStats();const X=window.XLSX;const wb=X.utils.book_new();const pn=p=>p?(PLANS[p]?PLANS[p][0]:p):'';
+ const stN={active:'Active',due:'Due soon',expired:'Expired',unpaid:'Not paid',future:'Starts later'};
+ X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Elite Fitness · money summary'],['Month',M.mk],['Collected this month (Rs)',M.plansIn+M.shopIn],['Membership payments this month',M.paidM.length],['Membership amount this month (Rs)',M.plansIn],['Shop sales this month (Rs)',M.shopIn],['Shop orders completed this month',M.ordM.length],['Active members',M.active.length],['Members due / unpaid',M.due.length],['Due amount (Rs)',M.dueAmt],['Pending orders amount (Rs)',M.pendingOrd],['Made on',new Date().toLocaleString('en-IN')]]),'Summary');
+ X.utils.book_append_sheet(wb,X.utils.json_to_sheet(M.rows.map(r=>({Name:r.c.name,Phone:r.c.phone||'',Email:r.c.email||'',Plan:pn(r.s.plan),Status:stN[r.i.state]||r.i.state,'Start date':r.s.start_date||'','End date':String(r.s.end_date||'').startsWith('9999')?'Lifetime':(r.s.end_date||''),'Amount paid (Rs)':r.s.status==='paid'?r.amt:'',Mode:r.s.payment_mode||'','Days left':r.i.left??''}))),'Members');
+ X.utils.book_append_sheet(wb,X.utils.json_to_sheet(M.due.map(r=>({Name:r.c.name,Phone:r.c.phone||'',Plan:pn(r.s.plan)||'Monthly',Status:stN[r.i.state],'End date':r.s.end_date||'','Amount due (Rs)':r.exp}))),'Due');
+ X.utils.book_append_sheet(wb,X.utils.json_to_sheet((S.orders||[]).map(o=>({Order:'ORD-'+o.no,Member:(S.clients[o.user_id]||{}).name||'',Items:(o.items||[]).map(i=>i.q+' x '+i.n).join(', '),'Total (Rs)':+o.total||0,Status:o.status==='done'?'Completed':o.status==='cancelled'?'Cancelled':'Pending',Date:String(o.created_at||'').slice(0,10)}))),'Orders');
+ X.writeFile(wb,'Elite-Fitness-'+M.mk+'.xlsx');toast('Excel downloaded')}catch(e){toast('Could not make the Excel: '+(e.message||e))}btn.disabled=false;btn.textContent=t0}
 function viewTeamProgress(v){const ms=members();const now=Date.now();const isW=tpMode==='w';const a0=isW?weekStart(now):monthStart(now),b0=isW?prevWeek(a0):prevMonth(a0);
  const rows=ms.map(c=>{const ws=wList(c.id);let n=0,vol=0,pn=0,pvol=0;for(const w of ws){if(w.start>=a0){n++;vol+=wStats(w).vol}else if(w.start>=b0){pn++;pvol+=wStats(w).vol}else break}
   const vis=(S.att||[]).filter(x=>x.user_id===c.id&&new Date(x.at).getTime()>=a0);const vd=new Set(vis.map(x=>dayIST(new Date(x.at).getTime()))).size;return {c,n,vol,pn,pvol,last:ws[0]?ws[0].start:0,vd,st:subInfo(c.id).state}});
@@ -1415,7 +1440,10 @@ function viewTeamProgress(v){const ms=members();const now=Date.now();const isW=t
  const top=[...rows].filter(r=>r.n).sort((x,y)=>y.n-x.n||y.vol-x.vol).slice(0,5);
  const sorted=[...rows].sort(tpSort==='name'?(x,y)=>x.c.name.localeCompare(y.c.name):tpSort==='low'?(x,y)=>x.n-y.n||x.last-y.last:(x,y)=>y.n-x.n||y.vol-x.vol);
  const L=isW?'week':'month';
+ const M=moneyStats();
  v.innerHTML=`<div class="hhd"><h1>Members progress</h1><div class="xs mut">${ms.length} members · this ${L} vs last ${L}</div></div>
+ ${moneyCard(M)}
+ <div class="sec"><h3>Training</h3></div>
  <div class="seg" id="tpm"><button data-m="w" class="${isW?'on':''}">This week</button><button data-m="m" class="${isW?'':'on'}">This month</button></div>
  <div class="mtg"><div class="mt"><b>${trained}<i>/${ms.length}</i></b><span>Trained</span></div><div class="mt"><b>${T('n')}</b><span>Workouts ${dl(T('n'),T('pn'))}</span></div><div class="mt"><b>${fmtN(T('vol')/1000)}<i>t</i></b><span>Volume lifted ${dl(T('vol'),T('pvol'))}</span></div><div class="mt"><b>${active}</b><span>Active plans</span></div></div>
  ${top.length?`<div class="sec"><h3>Top this ${L}</h3></div><div class="card lst">${top.map((r,i)=>`<button class="arow" data-pp="${esc(r.c.id)}"><span class="rk">${i+1}</span><span class="sp"><b>${esc(r.c.name)}</b><small>${r.n} workout${r.n>1?'s':''} · ${fmtN(r.vol)} kg</small></span>${i<3?['🥇','🥈','🥉'][i]:''}</button>`).join('')}</div>`:''}
@@ -1423,7 +1451,7 @@ function viewTeamProgress(v){const ms=members();const now=Date.now();const isW=t
  <div class="sec"><h3>All members</h3><select id="tps" aria-label="Sort"><option value="act">Most active</option><option value="low">Least active</option><option value="name">Name</option></select></div>
  <div class="card lst">${sorted.length?sorted.map(r=>`<button class="arow" data-pp="${esc(r.c.id)}"><span class="av">${esc(r.c.name.slice(0,1).toUpperCase())}</span><span class="sp"><b>${esc(r.c.name)} <em class="sd ${r.st}"></em></b><small>${r.last?'Last '+esc(ago(r.last)):'No workouts yet'}${r.vd?' · '+r.vd+' gym day'+(r.vd>1?'s':''):''}</small></span><span class="nm"><b>${r.n}</b><small>${fmtN(r.vol)} kg</small></span></button>`).join(''):'<p class="mut sm" style="margin:0">No members yet.</p>'}</div>
  <p class="xs mut" style="margin:8px 4px">Tap a member to see their full progress, body weight and history.</p>`;
- $('#tps').value=tpSort;$('#tps').onchange=e=>{tpSort=e.target.value;render()};
+ bindMoney(v,M);$('#tps').value=tpSort;$('#tps').onchange=e=>{tpSort=e.target.value;render()};
  v.querySelectorAll('#tpm [data-m]').forEach(b=>b.onclick=()=>{tpMode=b.dataset.m;render()});
  v.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.pp;ls.set('eft:cur',S.cur);S.progOne=true;render();window.scrollTo(0,0)})}
 
